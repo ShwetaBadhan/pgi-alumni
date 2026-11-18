@@ -12,8 +12,7 @@
                 <a href="{{ route('alumni-registrations.show', $alumni->id) }}" class="btn btn-light">
                     <i class="ri-arrow-left-line"></i> Back
                 </a>
-                <a href="{{ route('alumni-payments.receipt.download', $payment->id) }}" class="btn btn-primary"
-                    target="_blank">
+                <a href="{{ route('alumni-payments.receipt.download', $payment->id) }}" class="btn btn-primary">
                     <i class="ri-download-line"></i> Download PDF
                 </a>
             </div>
@@ -25,12 +24,23 @@
                 <div class="receipt-preview" style="padding: 40px; background: #f5f5f5;">
                     <div class="receipt"
                         style="max-width: 800px; margin: 0 auto; background: white; border: 1px solid #ddd; padding: 40px; box-shadow: 0 2px 10px rgba(0,0,0,0.1);">
-                        <div class="header"
-                            style="text-align: center; padding-bottom: 20px; margin-bottom: 30px; border-bottom: 2px solid #000;">
-                            <h1 style="margin: 0 0 5px; font-size: 28px; letter-spacing: 2px;">PROVISIONAL RECEIPT</h1>
-                            <p style="margin: 0; font-size: 16px; font-weight: bold;">PGI CHANDIGARH ALUMNI ASSOCIATION
-                                (PCAAS)</p>
-                        </div>
+                        
+                        <!-- Header with Logos -->
+                        <table style="width: 100%; padding-bottom: 20px; margin-bottom: 30px; border-bottom: 2px solid #000;">
+                            <tr>
+                                <td style="width: 20%; text-align: left; vertical-align: middle;">
+                                    <img src="{{ url('images/top1.png') }}" alt="PGI Alumni" style="width: 80px; height: auto;">
+                                </td>
+                                <td style="width: 60%; text-align: center; vertical-align: middle;">
+                                    <h4 style="margin: 0 0 5px; font-size: 28px; letter-spacing: 2px;">PROVISIONAL RECEIPT</h1>
+                                    <p style="margin: 0; font-size: 16px; font-weight: bold;">PGI CHANDIGARH ALUMNI ASSOCIATION (PCAAS)</p>
+                                    <p style="margin: 5px 0 0; font-size: 14px; color: #666;">PGI Global Medical Conclave 2026</p>
+                                </td>
+                                <td style="width: 20%; text-align: right; vertical-align: middle;">
+                                    <img src="{{ url('images/top2.png') }}" alt="PGI Conclave" style="width: 80px; height: auto;">
+                                </td>
+                            </tr>
+                        </table>
 
                         <table style="width: 100%; margin-bottom: 30px; border-collapse: collapse;">
                             <tr>
@@ -137,19 +147,15 @@
 
                         <div style="margin-top: 60px; text-align: right;">
                             <div style="display: inline-block; min-width: 200px; text-align: center;">
-
-
                                 <img src="{{ url('images/sign.png') }}" style="width: 80px; margin-bottom: 5px;">
-
                                 <div style="border-top: 1px solid #000; padding-top: 5px;">
                                     <div>Authorised Signatory</div>
                                 </div>
-
                             </div>
                         </div>
 
                         <div style="margin-top: 30px; font-size: 12px; color: #666; text-align: center;">
-                            This is a provisional receipt.
+                           This is a provisional receipt for PGI Global Medical Conclave 2026.
                         </div>
                     </div>
                 </div>

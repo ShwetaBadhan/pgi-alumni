@@ -25,22 +25,52 @@
             padding: 32px;
         }
 
-        .header {
-            text-align: center;
+        /* Header Table for Logos */
+        .header-table {
+            width: 100%;
             padding-bottom: 18px;
             margin-bottom: 22px;
             border-bottom: 2px solid #000;
         }
 
-        .header h1 {
+        .header-table td {
+            vertical-align: middle;
+        }
+
+        .header-table .logo-left {
+            width: 20%;
+            text-align: left;
+        }
+
+        .header-table .logo-left img {
+            width: 70px;
+            height: auto;
+        }
+
+        .header-table .center-text {
+            width: 60%;
+            text-align: center;
+        }
+
+        .header-table .center-text h1 {
             margin: 0 0 4px;
             font-size: 24px;
             letter-spacing: 2px;
         }
 
-        .header p {
+        .header-table .center-text p {
             margin: 0;
             font-size: 14px;
+        }
+
+        .header-table .logo-right {
+            width: 20%;
+            text-align: right;
+        }
+
+        .header-table .logo-right img {
+            width: 70px;
+            height: auto;
         }
 
         .details {
@@ -140,10 +170,23 @@
 
 <body>
     <div class="receipt">
-        <div class="header">
-            <h1>PROVISIONAL RECEIPT</h1>
-            <p>PGI CHANDIGARH ALUMNI ASSOCIATION (PCAAS)</p>
-        </div>
+        
+        <!-- Header with Logos -->
+        <table class="header-table">
+            <tr>
+                <td class="logo-left">
+                    <img src="{{ public_path('images/top1.png') }}" alt="PGI Alumni">
+                </td>
+                <td class="center-text">
+                    <h1>PROVISIONAL RECEIPT</h1>
+                    <p style="font-weight: bold;">PGI CHANDIGARH ALUMNI ASSOCIATION (PCAAS)</p>
+                    <p style="margin: 5px 0 0; font-size: 13px; color: #666;">Global PGI Alumni Summit 2026</p>
+                </td>
+                <td class="logo-right">
+                    <img src="{{ public_path('images/top2.png') }}" alt="Summit Logo">
+                </td>
+            </tr>
+        </table>
 
         <table class="details">
             <tr>
@@ -184,6 +227,16 @@
             </tr>
         </table>
 
+        @php
+            // GST Calculation (18% total: 9% CGST + 9% SGST)
+            $gstRate = 0.18;
+            $totalAmount = $payment->amount;
+            $taxableAmount = $totalAmount / (1 + $gstRate);
+            $gstAmount = $totalAmount - $taxableAmount;
+            $cgstAmount = $gstAmount / 2;
+            $sgstAmount = $gstAmount / 2;
+        @endphp
+
         <table class="items">
             <thead>
                 <tr>
@@ -204,40 +257,50 @@
                         @elseif($payment->type == 'accompanying')
                             Accompanying Person Charge
                         @else
-                            Membership Fees
+                            Membership Fees - Global PGI Alumni Summit 2026
                         @endif
                     </td>
                     <td>998596</td>
                     <td class="num">1</td>
-                    <td class="num">INR {{ number_format($payment->amount, 2) }}</td>
-                    <td class="num">INR {{ number_format($payment->amount, 2) }}</td>
+                    <td class="num">INR {{ number_format($taxableAmount, 2) }}</td>
+                    <td class="num">INR {{ number_format($taxableAmount, 2) }}</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td>CGST @ 9%</td>
+                    <td></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num">INR {{ number_format($cgstAmount, 2) }}</td>
+                </tr>
+                <tr>
+                    <td></td>
+                    <td>SGST @ 9%</td>
+                    <td></td>
+                    <td class="num"></td>
+                    <td class="num"></td>
+                    <td class="num">INR {{ number_format($sgstAmount, 2) }}</td>
                 </tr>
                 <tr class="total">
-                    <td colspan="5" class="num">Total</td>
-                    <td class="num">INR {{ number_format($payment->amount, 2) }}</td>
+                    <td colspan="5" class="num">Total (Inclusive of GST)</td>
+                    <td class="num">INR {{ number_format($totalAmount, 2) }}</td>
                 </tr>
             </tbody>
         </table>
 
         <div class="words">
             <span class="tag">Amount chargeable (in words)</span>
-            {{ $amountWords ? $amountWords . ' only' : ucfirst($payment->amount) . ' INR only' }}
+            <strong>{{ $amountWords ? $amountWords . ' only' : ucfirst($payment->amount) . ' INR only' }}</strong>
         </div>
 
-        <div style="margin-top: 60px; text-align: right;">
-            <div style="display: inline-block; min-width: 200px; text-align: center;">
-
-
+        <div class="footer">
+            <div class="signature">
                 <img src="{{ public_path('images/sign.png') }}" style="width: 80px; margin-bottom: 5px;">
-
-                <div style="border-top: 1px solid #000; padding-top: 5px;">
-                    <div>Authorised Signatory</div>
-                </div>
-
+                <div>Authorised Signatory</div>
             </div>
         </div>
 
-        <div class="note">This is a provisional receipt.</div>
+        <div class="note">This is a provisional receipt for Global PGI Alumni Summit 2026.</div>
     </div>
 </body>
 
