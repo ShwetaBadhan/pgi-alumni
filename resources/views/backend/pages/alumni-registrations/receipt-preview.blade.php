@@ -34,8 +34,10 @@
                                 <td style="width: 60%; text-align: center; vertical-align: middle;">
                                     <h4 style="margin: 0 0 5px; font-size: 28px; letter-spacing: 2px;">PROVISIONAL RECEIPT</h1>
                                     <p style="margin: 0; font-size: 16px; font-weight: bold;">PGI CHANDIGARH ALUMNI ASSOCIATION (PCAAS)</p>
-                                    <p style="margin: 5px 0 0; font-size: 14px; color: #666;">PGI Global Medical Conclave 2026</p>
-                                </td>
+                                    <p style="margin: 5px 0 0; font-size: 13px; color: #666;">2<sup>nd</sup> PGI Global Alumni Medical Conclave
+                    <br>Reunion & Scientific Assembly
+                    </p>
+                </td>
                                 <td style="width: 20%; text-align: right; vertical-align: middle;">
                                     <img src="{{ url('images/top2.png') }}" alt="PGI Conclave" style="width: 80px; height: auto;">
                                 </td>

@@ -175,15 +175,17 @@
         <table class="header-table">
             <tr>
                 <td class="logo-left">
-                    <img src="{{ public_path('images/pgi-alumni-logo.png') }}" alt="PGI Alumni">
+                    <img src="{{ public_path('images/top1.png') }}" alt="PGI Alumni">
                 </td>
                 <td class="center-text">
                     <h1>PROVISIONAL RECEIPT</h1>
                     <p style="font-weight: bold;">PGI CHANDIGARH ALUMNI ASSOCIATION (PCAAS)</p>
-                    <p style="margin: 5px 0 0; font-size: 13px; color: #666;">Global PGI Alumni Summit 2026</p>
+                    <p style="margin: 5px 0 0; font-size: 13px; color: #666;">2<sup>nd</sup> PGI Global Alumni Medical Conclave
+                    <br>Reunion & Scientific Assembly
+                    </p>
                 </td>
                 <td class="logo-right">
-                    <img src="{{ public_path('images/pgi-conclave-logo.png') }}" alt="Summit Logo">
+                    <img src="{{ public_path('images/top2.png') }}" alt="Summit Logo">
                 </td>
             </tr>
         </table>
