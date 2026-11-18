@@ -175,7 +175,7 @@
         <table class="header-table">
             <tr>
                 <td class="logo-left">
-                    <img src="{{ public_path('images/top1.png') }}" alt="PGI Alumni">
+                    <img src="{{ public_path('images/pgi-alumni-logo.png') }}" alt="PGI Alumni">
                 </td>
                 <td class="center-text">
                     <h1>PROVISIONAL RECEIPT</h1>
@@ -183,7 +183,7 @@
                     <p style="margin: 5px 0 0; font-size: 13px; color: #666;">Global PGI Alumni Summit 2026</p>
                 </td>
                 <td class="logo-right">
-                    <img src="{{ public_path('images/top2.png') }}" alt="Summit Logo">
+                    <img src="{{ public_path('images/pgi-conclave-logo.png') }}" alt="Summit Logo">
                 </td>
             </tr>
         </table>
@@ -227,16 +227,6 @@
             </tr>
         </table>
 
-        @php
-            // GST Calculation (18% total: 9% CGST + 9% SGST)
-            $gstRate = 0.18;
-            $totalAmount = $payment->amount;
-            $taxableAmount = $totalAmount / (1 + $gstRate);
-            $gstAmount = $totalAmount - $taxableAmount;
-            $cgstAmount = $gstAmount / 2;
-            $sgstAmount = $gstAmount / 2;
-        @endphp
-
         <table class="items">
             <thead>
                 <tr>
@@ -257,33 +247,17 @@
                         @elseif($payment->type == 'accompanying')
                             Accompanying Person Charge
                         @else
-                            Membership Fees - Global PGI Alumni Summit 2026
+                            Membership Fees
                         @endif
                     </td>
                     <td>998596</td>
                     <td class="num">1</td>
-                    <td class="num">INR {{ number_format($taxableAmount, 2) }}</td>
-                    <td class="num">INR {{ number_format($taxableAmount, 2) }}</td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td>CGST @ 9%</td>
-                    <td></td>
-                    <td class="num"></td>
-                    <td class="num"></td>
-                    <td class="num">INR {{ number_format($cgstAmount, 2) }}</td>
-                </tr>
-                <tr>
-                    <td></td>
-                    <td>SGST @ 9%</td>
-                    <td></td>
-                    <td class="num"></td>
-                    <td class="num"></td>
-                    <td class="num">INR {{ number_format($sgstAmount, 2) }}</td>
+                    <td class="num">INR {{ number_format($payment->amount, 2) }}</td>
+                    <td class="num">INR {{ number_format($payment->amount, 2) }}</td>
                 </tr>
                 <tr class="total">
-                    <td colspan="5" class="num">Total (Inclusive of GST)</td>
-                    <td class="num">INR {{ number_format($totalAmount, 2) }}</td>
+                    <td colspan="5" class="num">Total</td>
+                    <td class="num">INR {{ number_format($payment->amount, 2) }}</td>
                 </tr>
             </tbody>
         </table>
