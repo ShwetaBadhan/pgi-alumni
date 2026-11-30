@@ -2,7 +2,7 @@
 
 return [
     'titles' => ['Dr.', 'Prof.', 'Mr.', 'Mrs.', 'Ms.'],
-    'degrees' => ['MD', 'DM', 'MS', 'Mch', 'Junior Residents', 'Senior Residents'],
+    'degrees' => ['MD', 'DM', 'MS', 'Mch', 'Phd', 'Junior Residents', 'Senior Residents'],
     'departments' => [
         'Anaesthesia',
         'Biophysics',
