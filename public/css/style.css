@@ -14483,6 +14483,7 @@ table.dataTable td.dt-type-date {
 .navbar-search .icon {
   position: absolute;
   top: 50%;
+  left: 20% !important;
   transform: translateY(-50%);
   inset-inline-start: 0.9375rem;
   font-size: 1.125rem;

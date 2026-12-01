@@ -112,7 +112,7 @@
                             </form>
                         </div>
 
-                        <div class="d-flex align-items-center gap-8 text-secondary-light">
+                        {{-- <div class="d-flex align-items-center gap-8 text-secondary-light">
                             <span>Rows per page:</span>
                             <div class="dt-length">
                                 <select name="dataTable_length" aria-controls="dataTable"
@@ -123,13 +123,13 @@
                                     <option value="50" {{ request('per_page') == 50 ? 'selected' : '' }}>50</option>
                                 </select>
                             </div>
-                        </div>
+                        </div> --}}
                     </div>
 
                     <!-- Data Table -->
                     <div class="p-0">
                         <div class="table-responsive">
-                            <table class="table bordered-table mb-0 data-table" id="dataTable" data-page-length='10'>
+                            <table class="table bordered-table mb-0 data-table" id="dataTable">
                                 <thead>
                                     <tr>
                                         <th scope="col">#</th>
