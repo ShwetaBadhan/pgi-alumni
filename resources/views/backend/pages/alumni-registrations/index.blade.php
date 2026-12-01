@@ -59,7 +59,7 @@
         <!-- Start Table Card -->
         <div class="mt-24">
             <div class="card h-100">
-                <div class="card-body p-0 dataTable-wrapper">
+                <div class="card-body p-0">
 
                     <!-- Table Toolbar -->
                     <div
@@ -129,19 +129,56 @@
                     <!-- Data Table -->
                     <div class="p-0">
                         <div class="table-responsive">
-                            <table class="table bordered-table mb-0 data-table" id="dataTable">
-                                <thead>
-                                    <tr>
-                                        <th scope="col">#</th>
-                                        <th scope="col">Name</th>
-                                        <th scope="col">Email</th>
-                                        <th scope="col">Reg. Type</th>
-                                        <th scope="col">Amount</th>
-                                        <th scope="col">Status</th>
-                                        <th scope="col">Date</th>
-                                        <th scope="col" class="text-end">Action</th>
-                                    </tr>
-                                </thead>
+                            <table class="table bordered-table mb-0">
+                               <thead>
+    <tr>
+        <th scope="col">#</th>
+        
+        {{-- ✅ Sortable: Name --}}
+        <th scope="col">
+            @include('backend.pages.alumni-registrations.partials.sort-header', [
+                'label' => 'Name',
+                'field' => 'full_name'
+            ])
+        </th>
+        
+        {{-- ✅ Sortable: Email --}}
+        <th scope="col">
+            @include('backend.pages.alumni-registrations.partials.sort-header', [
+                'label' => 'Email',
+                'field' => 'email'
+            ])
+        </th>
+        
+        <th scope="col">Reg. Type</th>
+        
+        {{-- ✅ Sortable: Amount --}}
+        <th scope="col">
+            @include('backend.pages.alumni-registrations.partials.sort-header', [
+                'label' => 'Amount',
+                'field' => 'amount'
+            ])
+        </th>
+        
+        {{-- ✅ Sortable: Status --}}
+        <th scope="col">
+            @include('backend.pages.alumni-registrations.partials.sort-header', [
+                'label' => 'Status',
+                'field' => 'status'
+            ])
+        </th>
+        
+        {{-- ✅ Sortable: Date --}}
+        <th scope="col">
+            @include('backend.pages.alumni-registrations.partials.sort-header', [
+                'label' => 'Date',
+                'field' => 'created_at'
+            ])
+        </th>
+        
+        <th scope="col" class="text-end">Action</th>
+    </tr>
+</thead>
                                 <tbody>
                                     @forelse ($registrations as $key => $reg)
                                         <tr>
@@ -321,6 +358,14 @@
                                 </tbody>
                             </table>
                         </div>
+                        <div class="d-flex flex-wrap justify-content-between align-items-center px-20 py-12 border-top border-neutral-200">
+    <div class="text-secondary-light text-sm">
+        Showing {{ $registrations->firstItem() ?? 0 }} to {{ $registrations->lastItem() ?? 0 }} of {{ $registrations->total() }} entries
+    </div>
+    <div class="mt-2 mt-md-0">
+        {{ $registrations->appends(request()->query())->links('pagination::bootstrap-5') }}
+    </div>
+</div>
                     </div>
 
 
@@ -366,5 +411,20 @@
                 }
             });
         }
+        document.addEventListener('DOMContentLoaded', function () {
+       
+        if (typeof jQuery !== 'undefined' && jQuery.fn.DataTable) {
+            jQuery('table').each(function () {
+                if (jQuery.fn.DataTable.isDataTable(this)) {
+                    jQuery(this).DataTable().destroy();
+                    jQuery(this).removeClass('dataTable no-footer');
+                }
+            });
+        }
+
+       
+        window.DataTable = undefined;
+        window.jQuery.fn.DataTable = undefined;
+    });
     </script>
 @endpush

@@ -17,31 +17,59 @@ class AlumniRegistrationController extends Controller
     // 1. ADMIN / BACKEND METHODS
     // ==========================================
 
-    public function index(Request $request)
-    {
-        $query = AlumniRegistration::with(['registrationType', 'profile', 'payments']);
+ public function index(Request $request)
+{
+    $query = AlumniRegistration::with(['registrationType', 'profile', 'payments']);
 
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('email', 'like', "%{$search}%")
-                    ->orWhereHas('profile', function ($p) use ($search) {
-                        $p->where('firstname', 'like', "%{$search}%")
-                            ->orWhere('lastname', 'like', "%{$search}%")
-                            ->orWhere('contact_number', 'like', "%{$search}%");
-                    });
-            });
-        }
-
-        return view('backend.pages.alumni-registrations.index', [
-            'registrations' => $query->latest()->paginate(15),
-            'filter' => $request->filter
-        ]);
+    // ✅ Search
+    if ($request->filled('search')) {
+        $search = $request->search;
+        $query->where(function ($q) use ($search) {
+            $q->where('email', 'like', "%{$search}%")
+                ->orWhereHas('profile', function ($p) use ($search) {
+                    $p->where('firstname', 'like', "%{$search}%")
+                        ->orWhere('lastname', 'like', "%{$search}%")
+                        ->orWhere('contact_number', 'like', "%{$search}%");
+                });
+        });
     }
+
+    // ✅ Status Filter
+    if ($request->filled('status')) {
+        $query->where('status', $request->status);
+    }
+
+    // ✅ Sorting Logic
+    $allowedSorts = ['full_name', 'email', 'created_at', 'status', 'amount'];
+    $sortBy = $request->get('sort_by', 'created_at');
+    $sortDir = $request->get('sort_dir', 'desc');
+
+    if (!in_array($sortBy, $allowedSorts)) {
+        $sortBy = 'created_at';
+    }
+    if (!in_array($sortDir, ['asc', 'desc'])) {
+        $sortDir = 'desc';
+    }
+
+    // Special handling for full_name (profile table se aata hai)
+    if ($sortBy === 'full_name') {
+        $query->orderByRaw("
+            (SELECT CONCAT(firstname, ' ', lastname) FROM alumni_profiles WHERE alumni_profiles.alumni_registration_id = alumni_registrations.id) {$sortDir}
+        ");
+    } elseif ($sortBy === 'amount') {
+        $query->orderByRaw("
+            (SELECT COALESCE(SUM(amount), 0) FROM payments WHERE payments.alumni_registration_id = alumni_registrations.id) {$sortDir}
+        ");
+    } else {
+        $query->orderBy($sortBy, $sortDir);
+    }
+
+    return view('backend.pages.alumni-registrations.index', [
+        'registrations' => $query->paginate(10),
+        'sort_by' => $sortBy,
+        'sort_dir' => $sortDir,
+    ]);
+}
 
     public function create()
     {
