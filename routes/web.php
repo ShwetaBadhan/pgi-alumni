@@ -266,3 +266,14 @@ Route::get('alumni-payments/{payment}/receipt', [AlumniRegistrationController::c
 // Receipt Download Route
 Route::get('alumni-payments/{payment}/receipt/download', [AlumniRegistrationController::class, 'downloadReceipt'])
     ->name('alumni-payments.receipt.download');
+
+    Route::post('alumni-registrations/{alumniRegistration}/change-password', 
+    [AlumniRegistrationController::class, 'changePassword'])
+    ->name('alumni-registrations.change-password');
+
+    Route::get('alumni-registrations/{alumniRegistration}/impersonate', [AlumniRegistrationController::class, 'impersonate'])
+    ->name('alumni-registrations.impersonate');
+
+    Route::post('/alumni-registrations/{alumniRegistration}/send-welcome-email', 
+    [AlumniRegistrationController::class, 'sendWelcomeEmail']
+)->name('alumni-registrations.send-welcome-email');

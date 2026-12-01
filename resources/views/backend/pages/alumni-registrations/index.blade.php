@@ -14,7 +14,8 @@
                 </div>
             </div>
             <!-- ADD THIS BUTTON -->
-            <a href="{{ route('alumni-registrations.create') }}" class="btn btn-primary-600 d-flex align-items-center gap-6">
+            <a href="{{ route('alumni-registrations.create') }}"
+                class="btn btn-primary-600 d-flex align-items-center gap-6">
                 <span class="d-flex text-md">
                     <i class="ri-add-large-line"></i>
                 </span>
@@ -26,7 +27,7 @@
         <!-- SweetAlert Session Messages -->
         @if (session('success'))
             <script>
-                document.addEventListener('DOMContentLoaded', function() {
+                document.addEventListener('DOMContentLoaded', function () {
                     Swal.fire({
                         icon: 'success',
                         title: 'Success!',
@@ -43,7 +44,7 @@
 
         @if ($errors->any())
             <script>
-                document.addEventListener('DOMContentLoaded', function() {
+                document.addEventListener('DOMContentLoaded', function () {
                     const errorList = @json($errors->all()).map(err => `<li>${err}</li>`).join('');
                     Swal.fire({
                         icon: 'error',
@@ -92,11 +93,9 @@
                                     </option>
                                     <option value="rejected" {{ request('status') == 'rejected' ? 'selected' : '' }}>
                                         Rejected</option>
-                                    <option value="payment_pending"
-                                        {{ request('status') == 'payment_pending' ? 'selected' : '' }}>Payment Pending
+                                    <option value="payment_pending" {{ request('status') == 'payment_pending' ? 'selected' : '' }}>Payment Pending
                                     </option>
-                                    <option value="payment_failed"
-                                        {{ request('status') == 'payment_failed' ? 'selected' : '' }}>Payment Failed
+                                    <option value="payment_failed" {{ request('status') == 'payment_failed' ? 'selected' : '' }}>Payment Failed
                                     </option>
                                     <option value="refunded" {{ request('status') == 'refunded' ? 'selected' : '' }}>
                                         Refunded</option>
@@ -200,33 +199,40 @@
                                                                 <i class="ri-eye-line"></i> View
                                                             </a>
                                                         </li>
+
+                                                        {{-- ✅ Send Welcome Email with Confirmation --}}
+                                                        @if ($reg->status === 'approved')
+                                                            <li>
+                                                                @if ($reg->welcome_email_sent_at)
+                                                                    <span
+                                                                        class="dropdown-item rounded text-success d-flex align-items-center gap-2 py-6">
+                                                                        <i class="ri-mail-check-line"></i> Email Sent
+                                                                        <small
+                                                                            class="text-muted">({{ $reg->welcome_email_sent_at->format('d M, h:i A') }})</small>
+                                                                    </span>
+                                                                @else
+                                                                    <button type="button"
+                                                                        class="dropdown-item rounded text-primary bg-hover-primary bg-opacity-10 text-hover-primary d-flex align-items-center gap-2 py-6 w-100 border-0 bg-transparent"
+                                                                        onclick="confirmSendEmail({{ $reg->id }}, '{{ $reg->full_name }}', '{{ $reg->email }}')">
+                                                                        <i class="ri-mail-send-line"></i> Send Welcome Email
+                                                                    </button>
+
+                                                                    {{-- Hidden Form --}}
+                                                                    <form id="sendEmailForm{{ $reg->id }}"
+                                                                        action="{{ route('alumni-registrations.send-welcome-email', $reg->id) }}"
+                                                                        method="POST" style="display: none;">
+                                                                        @csrf
+                                                                    </form>
+                                                                @endif
+                                                            </li>
+                                                        @endif
+
                                                         <li>
                                                             <a class="dropdown-item rounded text-secondary-light bg-hover-neutral-200 text-hover-neutral-900 d-flex align-items-center gap-2 py-6"
                                                                 href="{{ route('alumni-registrations.edit', $reg->id) }}">
                                                                 <i class="ri-edit-2-line"></i> Edit
                                                             </a>
                                                         </li>
-                                                        {{-- @if ($reg->status !== 'approved')
-                                                            <li>
-                                                                <form
-                                                                    action="{{ route('alumni-registrations.approve', $reg->id) }}"
-                                                                    method="POST">
-                                                                    @csrf
-                                                                    <button type="submit"
-                                                                        class="dropdown-item rounded text-success bg-hover-success bg-opacity-10 text-hover-success d-flex align-items-center gap-2 py-6">
-                                                                        <i class="ri-check-line"></i> Approve
-                                                                    </button>
-                                                                </form>
-                                                            </li>
-                                                            <li>
-                                                                <button type="button"
-                                                                    class="dropdown-item rounded text-warning bg-hover-warning bg-opacity-10 text-hover-warning d-flex align-items-center gap-2 py-6"
-                                                                    data-bs-toggle="modal"
-                                                                    data-bs-target="#rejectModal{{ $reg->id }}">
-                                                                    <i class="ri-close-circle-line"></i> Reject
-                                                                </button>
-                                                            </li>
-                                                        @endif --}}
 
                                                         <li>
                                                             <button
@@ -257,8 +263,8 @@
                                                             <p>Please provide a reason for rejecting
                                                                 <strong>{{ $reg->full_name }}</strong>:
                                                             </p>
-                                                            <textarea name="rejection_reason" class="form-control" rows="3" required
-                                                                placeholder="Enter rejection reason..."></textarea>
+                                                            <textarea name="rejection_reason" class="form-control" rows="3"
+                                                                required placeholder="Enter rejection reason..."></textarea>
                                                         </div>
                                                         <div class="modal-footer">
                                                             <button type="button" class="btn btn-light"
@@ -276,11 +282,9 @@
                                             <div class="modal-dialog modal-dialog-centered modal-sm">
                                                 <div class="modal-content">
                                                     <div class="modal-body text-center position-relative z-1">
-                                                        <img src="{{ asset('assets/img/bg/delete-modal-bg-01.png') }}"
-                                                            alt=""
+                                                        <img src="{{ asset('assets/img/bg/delete-modal-bg-01.png') }}" alt=""
                                                             class="img-fluid position-absolute top-0 start-0 z-n1">
-                                                        <img src="{{ asset('assets/img/bg/delete-modal-bg-02.png') }}"
-                                                            alt=""
+                                                        <img src="{{ asset('assets/img/bg/delete-modal-bg-02.png') }}" alt=""
                                                             class="img-fluid position-absolute bottom-0 end-0 z-n1">
                                                         <div class="mb-3">
                                                             <span class="avatar avatar-lg bg-danger text-white"><i
@@ -290,8 +294,7 @@
                                                         <p class="mb-3">Are you sure you want to delete
                                                             <strong>{{ $reg->full_name }}</strong>?
                                                         </p>
-                                                        <form
-                                                            action="{{ route('alumni-registrations.destroy', $reg->id) }}"
+                                                        <form action="{{ route('alumni-registrations.destroy', $reg->id) }}"
                                                             method="POST">
                                                             @csrf
                                                             @method('DELETE')
@@ -320,10 +323,7 @@
                         </div>
                     </div>
 
-                    <!-- Pagination -->
-                    <div class="px-20 py-12 border-top border-neutral-200 d-flex justify-content-end">
-                        {{ $registrations->links('pagination::bootstrap-5') }}
-                    </div>
+
                 </div>
             </div>
         </div>
@@ -332,3 +332,39 @@
 @endsection
 
 
+@push('scripts')
+    <script>
+        function confirmSendEmail(id, name, email) {
+            Swal.fire({
+                icon: 'question',
+                title: 'Send Welcome Email?',
+                html: `
+                        <p>Are you sure you want to send the welcome email to:</p>
+                        <p><strong>${name}</strong></p>
+                        <p class="text-muted">${email}</p>
+                    `,
+                showCancelButton: true,
+                confirmButtonColor: '#2d57ed',
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, Send Email',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    // Show loading
+                    Swal.fire({
+                        title: 'Sending Email...',
+                        html: 'Please wait while we send the welcome email.',
+                        allowOutsideClick: false,
+                        didOpen: () => {
+                            Swal.showLoading();
+                        }
+                    });
+
+                    // Submit the form
+                    document.getElementById(`sendEmailForm${id}`).submit();
+                }
+            });
+        }
+    </script>
+@endpush

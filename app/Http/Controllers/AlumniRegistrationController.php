@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\{Auth, DB, Hash, Http, Log, Storage};
 use Maatwebsite\Excel\Facades\Excel;
 use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\AlumniRegistrationsExport;
+use App\Mail\AlumniWelcomeMail;
+use Illuminate\Support\Facades\Mail;
 
 class AlumniRegistrationController extends Controller
 {
@@ -75,6 +77,7 @@ class AlumniRegistrationController extends Controller
             $registration = AlumniRegistration::create([
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
+                'last_password' => $validated['password'],
                 'registration_type_id' => $validated['registration_type_id'],
                 'status' => 'approved',
             ]);
@@ -165,7 +168,8 @@ class AlumniRegistrationController extends Controller
             ];
 
             if (!empty($validated['password'])) {
-                $updateData['password'] = Hash::make($validated['password']);
+                $updateData['password']      = Hash::make($validated['password']);
+                $updateData['last_password'] = $validated['password'];
             }
 
             $alumniRegistration->update($updateData);
@@ -660,7 +664,7 @@ class AlumniRegistrationController extends Controller
     }
 
     // Preview dikhane ke liye
-       // Preview dikhane ke liye
+    // Preview dikhane ke liye
     public function showReceipt(Payment $payment)
     {
         $payment->load(['alumniRegistration.profile', 'alumniRegistration.registrationType']);
@@ -682,7 +686,7 @@ class AlumniRegistrationController extends Controller
                 $fmt = new \NumberFormatter('en_IN', \NumberFormatter::SPELLOUT);
                 $rupees = (int) floor($payment->amount);
                 $paise = (int) round(($payment->amount - $rupees) * 100);
-                
+
                 $words = ucfirst($fmt->format($rupees)) . ' rupees';
                 if ($paise > 0) {
                     $words .= ' and ' . $fmt->format($paise) . ' paise';
@@ -720,7 +724,7 @@ class AlumniRegistrationController extends Controller
                 $fmt = new \NumberFormatter('en_IN', \NumberFormatter::SPELLOUT);
                 $rupees = (int) floor($payment->amount);
                 $paise = (int) round(($payment->amount - $rupees) * 100);
-                
+
                 $words = ucfirst($fmt->format($rupees)) . ' rupees';
                 if ($paise > 0) {
                     $words .= ' and ' . $fmt->format($paise) . ' paise';
@@ -739,5 +743,50 @@ class AlumniRegistrationController extends Controller
         // PDF download karwayein
         $filename = 'Receipt_PCAAS' . $payment->id . '_' . date('Y-m-d') . '.pdf';
         return $pdf->download($filename);
+    }
+    public function changePassword(Request $request, AlumniRegistration $alumniRegistration)
+    {
+        $validated = $request->validate([
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $alumniRegistration->update([
+            'password'      => Hash::make($validated['password']),
+            'last_password' => $validated['password'],
+        ]);
+
+        return back()->with('success', 'Password changed successfully!');
+    }
+    public function impersonate(AlumniRegistration $alumniRegistration)
+{
+    
+    Auth::guard('alumni')->login($alumniRegistration);
+    
+    return redirect()->route('alumni.profile')->with('success', 'You are now logged in as ' . $alumniRegistration->full_name);
+}
+    // ==========================================
+    // 5. SEND WELCOME EMAIL
+    // ==========================================
+
+    public function sendWelcomeEmail(AlumniRegistration $alumniRegistration)
+    {
+        // ✅ Sirf approved users ko email bhej sakte hain
+        if ($alumniRegistration->status !== 'approved') {
+            return back()->with('error', 'Email can only be sent to APPROVED registrations.');
+        }
+
+        $alumniRegistration->load(['profile', 'registrationType', 'payments']);
+
+        try {
+            Mail::to($alumniRegistration->email)->send(new AlumniWelcomeMail($alumniRegistration));
+
+            // ✅ Track karo ki email kab bheja gaya
+            $alumniRegistration->update(['welcome_email_sent_at' => now()]);
+
+            return back()->with('success', 'Welcome email sent successfully to ' . $alumniRegistration->email . '!');
+        } catch (\Exception $e) {
+            Log::error('Welcome Email Failed for ID ' . $alumniRegistration->id . ': ' . $e->getMessage());
+            return back()->with('error', 'Failed to send email: ' . $e->getMessage());
+        }
     }
 }

@@ -50,6 +50,10 @@
                     class="btn btn-primary-600 d-flex align-items-center gap-2">
                     <i class="ri-edit-2-line"></i> Edit
                 </a>
+              <a href="{{ route('alumni-registrations.impersonate', $alumniRegistration->id) }}" 
+   class="btn btn-warning d-flex align-items-center gap-2 impersonate-btn">
+    <i class="ri-user-follow-line"></i> Login as User
+</a>
                 <a href="{{ route('alumni-registrations.index') }}" class="btn btn-light d-flex align-items-center gap-2">
                     <i class="ri-arrow-left-line"></i> Back
                 </a>
@@ -459,6 +463,70 @@
         </div>
         @endif
 
+    <!-- Change Password Card -->
+<div class="card mt-24">
+    <div class="card-header border-bottom py-12 px-20">
+        <h5 class="mb-0 fw-semibold">Change Password</h5>
+    </div>
+    <div class="card-body p-20">
+
+        <!-- Last Password View (Read-only) -->
+        <div class="mb-3">
+            <label class="form-label fw-medium">Old Password</label>
+            <div class="input-group">
+                @if($alumniRegistration->last_password)
+                    {{-- Naye users jinka password save hai --}}
+                    <input type="password"
+                           id="lastPasswordInput"
+                           class="form-control bg-light"
+                           value="{{ $alumniRegistration->last_password }}"
+                           readonly>
+                    <button class="btn btn-outline-secondary" type="button" onclick="toggleLastPassword()" title="Show/Hide">
+                        <i class="ri-eye-line" id="lastPasswordEye"></i>
+                    </button>
+                @else
+                    {{-- Purane users jinka password save nahi hai --}}
+                    <input type="text" class="form-control bg-light text-muted" value="Password Hidden (Not Available)" readonly>
+                    <button class="btn btn-outline-secondary" type="button" disabled title="Old password not stored">
+                        <i class="ri-eye-off-line"></i>
+                    </button>
+                @endif
+            </div>
+            
+            @if(!$alumniRegistration->last_password)
+                <small class="text-muted fst-italic">
+                    <i class="ri-information-line"></i> 
+                   This user was registered via the old system; therefore, their password is not visible here.
+                </small>
+            @endif
+        </div>
+
+        <!-- New Password Form -->
+        <form action="{{ route('alumni-registrations.change-password', $alumniRegistration->id) }}" method="POST">
+            @csrf
+
+            <div class="mb-3">
+                <label class="form-label fw-medium">New Password</label>
+                <input type="password" name="password" class="form-control" placeholder="Enter new password" required>
+                @error('password')
+                    <div class="text-danger small mt-1">{{ $message }}</div>
+                @enderror
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label fw-medium">Confirm Password</label>
+                <input type="password" name="password_confirmation" class="form-control" placeholder="Confirm new password" required>
+            </div>
+
+            <div class="d-flex justify-content-end">
+                <button type="submit" class="btn btn-primary">
+                    <i class="ri-lock-password-line me-1"></i> Update Password
+                </button>
+            </div>
+        </form>
+
+    </div>
+</div>
         <!-- Send Email Section -->
         <div class="card mt-24">
             <div class="card-header border-bottom py-12 px-20">
@@ -548,5 +616,42 @@
                 }
             });
         }
+        function toggleLastPassword() {
+    const input = document.getElementById('lastPasswordInput');
+    const icon  = document.getElementById('lastPasswordEye');
+
+    if (input.type === 'password') {
+        input.type = 'text';
+        icon.classList.replace('ri-eye-line', 'ri-eye-off-line');
+    } else {
+        input.type = 'password';
+        icon.classList.replace('ri-eye-off-line', 'ri-eye-line');
+    }
+}
+document.addEventListener('DOMContentLoaded', function() {
+    
+    document.querySelectorAll('.impersonate-btn').forEach(function(btn) {
+        btn.addEventListener('click', function(e) {
+            e.preventDefault(); 
+            const targetUrl = this.href;
+
+            Swal.fire({
+                title: 'Login as User?',
+                text: "Are you sure you want to impersonate this user?",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ffc107', // Warning yellow color
+                cancelButtonColor: '#6c757d',
+                confirmButtonText: 'Yes, Login!',
+                cancelButtonText: 'Cancel',
+                reverseButtons: true
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = targetUrl; 
+                }
+            });
+        });
+    });
+});
     </script>
 @endpush

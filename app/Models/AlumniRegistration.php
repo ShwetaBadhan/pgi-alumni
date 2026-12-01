@@ -15,6 +15,7 @@ class AlumniRegistration extends Authenticatable
     protected $fillable = [
         'email',
         'password',
+        'last_password',
         'registration_type_id',
         'status',
         'membership_id',
@@ -51,28 +52,28 @@ class AlumniRegistration extends Authenticatable
     {
         return $this->belongsTo(RegistrationType::class);
     }
-
     protected static function boot()
     {
         parent::boot();
 
         static::creating(function ($model) {
-
             if (empty($model->membership_id)) {
 
-                // Get maximum membership number from ALL records,
-                // including soft deleted records.
-
-                $lastNumber = static::withTrashed()
-                    ->where('membership_id', 'LIKE', 'PGAAS%')
-                    ->selectRaw(
-                        "MAX(CAST(SUBSTRING(membership_id, 6) AS UNSIGNED)) as max_number"
-                    )
+                $lastPcaaspgNumber = static::withTrashed()
+                    ->where('membership_id', 'LIKE', 'PCAASPG%')
+                    ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 8) AS UNSIGNED)) as max_number")
                     ->value('max_number');
 
-                $nextNumber = ((int) $lastNumber) + 1;
+                $lastPgaasNumber = static::withTrashed()
+                    ->where('membership_id', 'LIKE', 'PGAAS%')
+                    ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 6) AS UNSIGNED)) as max_number")
+                    ->value('max_number');
 
-                $model->membership_id = 'PGAAS' . $nextNumber;
+                $maxNumber = max((int) $lastPcaaspgNumber, (int) $lastPgaasNumber);
+
+                $nextNumber = $maxNumber + 1;
+
+               $model->membership_id = 'PCAASPG' . $nextNumber;
             }
         });
     }
@@ -82,8 +83,8 @@ class AlumniRegistration extends Authenticatable
     {
         return trim(
             ($this->profile->title ?? '') . ' ' .
-            ($this->profile->firstname ?? '') . ' ' .
-            ($this->profile->lastname ?? '')
+                ($this->profile->firstname ?? '') . ' ' .
+                ($this->profile->lastname ?? '')
         );
     }
 }
