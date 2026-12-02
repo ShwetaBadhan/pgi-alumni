@@ -243,8 +243,13 @@
                         @endif
 
                         <h5>{{ strtoupper($fullName) }}</h5>
-                        <span class="pgi-chip">{{ $user->membership_id ?? 'PCAAS' . $user->id }}</span>
-
+                        @if ($user->status === 'approved')
+                            <span class="pgi-chip">{{ $user->membership_id ?? 'PCAAS' . $user->id }}</span>
+                        @else
+                            <span class="pgi-chip" style="background: #fdecc8; color: #8a5a00;">
+                                <i class="feather-clock" style="font-size: 12px; vertical-align: middle;"></i> Pending Approval
+                            </span>
+                        @endif
                         <div class="pgi-contact">
                             <div>
                                 <i class="feather-mail"></i>
@@ -279,6 +284,22 @@
                         </div>
                     </div>
 
+                                        @if ($user->payments->isEmpty())
+                        <div class="pgi-banner" style="background: linear-gradient(to right, var(--gold-soft), #ffffff); border: 1px solid rgba(200, 150, 62, 0.3); border-left: 5px solid var(--gold); box-shadow: 0 4px 15px rgba(200, 150, 62, 0.1);">
+                            <div class="badge-ico" style="background: var(--gold); box-shadow: 0 4px 12px rgba(200, 150, 62, 0.25);">
+                                <i class="feather-unlock"></i>
+                            </div>
+                            <div class="w-100">
+                                <h6 style="color: var(--ink); font-size: 19px;">Activate Your Alumni Membership</h6>
+                                <p style="color: #5b4a22; margin-bottom: 16px; line-height: 1.6; font-size: 15px;">
+                                    Your profile has been successfully created. To unlock your official Membership ID, conclave access, and exclusive alumni benefits, please complete your registration payment.
+                                </p>
+                                <a href="{{ route('alumni.payment') }}" class="btn-gold" style="display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(200, 150, 62, 0.25); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(200, 150, 62, 0.35)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(200, 150, 62, 0.25)'">
+                                    <i class="feather-credit-card"></i> Proceed to Payment
+                                </a>
+                            </div>
+                        </div>
+                    @endif
                     <!-- Personal Details -->
                     <div class="pgi-card">
                         <div class="pgi-card-head"><h6>Personal details</h6></div>
@@ -339,59 +360,82 @@
                         @endif
                     </div>
 
-                    <!-- Payment History -->
-                    @if ($user->payments->isNotEmpty())
-                        <div class="pgi-card">
-                            <div class="pgi-card-head">
-                                <h6>Payment history & receipts</h6>
-                                @if ($user->payments->where('status', 'pending')->isNotEmpty())
-                                    <a href="{{ route('alumni.payment') }}" class="btn-gold">
-                                        <i class="feather-credit-card"></i> Complete pending payments
-                                    </a>
-                                @endif
-                            </div>
-                            <div class="table-responsive">
-                                <table class="pgi-table">
-                                    <thead>
-                                        <tr>
-                                            <th>Receipt ID</th>
-                                            <th>Date</th>
-                                            <th>Type</th>
-                                            <th>Amount</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        @foreach ($user->payments->sortByDesc('created_at') as $payment)
-                                            <tr>
-                                                <td class="fw-semibold">{{ $user->membership_id ?? 'PCAAS' . $user->id }}</td>
-                                                <td>{{ \Carbon\Carbon::parse($payment->created_at)->format('d M Y') }}</td>
-                                                <td>
-                                                    @if ($payment->type == 'donation')
-                                                        <span class="pgi-pill pill-donation">Donation</span>
-                                                    @elseif ($payment->type == 'accompanying')
-                                                        <span class="pgi-pill pill-accomp">Accompanying person</span>
-                                                    @else
-                                                        <span class="pgi-pill pill-member">Membership fee</span>
-                                                    @endif
-                                                </td>
-                                                <td class="amount">INR {{ number_format($payment->amount, 2) }}</td>
-                                                <td>
-                                                    @if ($payment->status == 'pending')
-                                                        <span class="pgi-pill pill-warn">Under verification</span>
-                                                    @elseif($payment->status == 'success')
-                                                        <span class="pgi-pill pill-yes">Verified</span>
-                                                    @else
-                                                        <span class="pgi-pill pill-no">{{ ucfirst($payment->status) }}</span>
-                                                    @endif
-                                                </td>
-                                            </tr>
-                                        @endforeach
-                                    </tbody>
-                                </table>
-                            </div>
+                                        <!-- Payment History & Status -->
+                    <div class="pgi-card">
+                        <div class="pgi-card-head">
+                            <h6>Payment Status & History</h6>
+                            
+                            @if ($user->payments->where('status', 'pending')->isNotEmpty())
+                                <a href="{{ route('alumni.payment') }}" class="btn-gold">
+                                    <i class="feather-credit-card"></i> Complete pending payments
+                                </a>
+                            @endif
                         </div>
-                    @endif
+                        
+                        <div class="pgi-card-body">
+                            @if ($user->payments->isEmpty())
+                                <!-- ✅ Empty State with Payment Link -->
+                                <div class="empty-state">
+                                    <i class="feather-credit-card" style="font-size: 48px; color: #b8c2cf; margin-bottom: 16px;"></i>
+                                    <h5 class="fw-bold mb-2">No Payments Found</h5>
+                                    <p class="text-muted mb-4">You haven't made any payments yet. Complete your registration payment to activate your membership.</p>
+                                    <a href="{{ route('alumni.payment') }}" class="btn-pgi">
+                                        <i class="feather-arrow-right-circle"></i> Go to Payment Page
+                                    </a>
+                                </div>
+                            @else
+                                <!-- Existing Payment Table -->
+                                <div class="table-responsive">
+                                    <table class="pgi-table">
+                                        <thead>
+                                            <tr>
+                                                <th>Receipt ID</th>
+                                                <th>Date</th>
+                                                <th>Type</th>
+                                                <th>Amount</th>
+                                                <th>Status</th>
+                                                <th>Action</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach ($user->payments->sortByDesc('created_at') as $payment)
+                                                <tr>
+                                                    <td class="fw-semibold">{{ $user->membership_id ?? 'PCAAS' . $user->id }}</td>
+                                                    <td>{{ \Carbon\Carbon::parse($payment->created_at)->format('d M Y') }}</td>
+                                                    <td>
+                                                        @if ($payment->type == 'donation')
+                                                            <span class="pgi-pill pill-donation">Donation</span>
+                                                        @elseif ($payment->type == 'accompanying')
+                                                            <span class="pgi-pill pill-accomp">Accompanying person</span>
+                                                        @else
+                                                            <span class="pgi-pill pill-member">Membership fee</span>
+                                                        @endif
+                                                    </td>
+                                                    <td class="amount">INR {{ number_format($payment->amount, 2) }}</td>
+                                                    <td>
+                                                        @if ($payment->status == 'pending')
+                                                            <span class="pgi-pill pill-warn">Under verification</span>
+                                                        @elseif($payment->status == 'success')
+                                                            <span class="pgi-pill pill-yes">Verified</span>
+                                                        @else
+                                                            <span class="pgi-pill pill-no">{{ ucfirst($payment->status) }}</span>
+                                                        @endif
+                                                    </td>
+                                                    <td>
+                                                        @if ($payment->status == 'success')
+                                                            <a href="{{ route('alumni.receipt.download', $payment->id) }}" class="btn-pgi" style="padding: 4px 10px; font-size: 12px;" target="_blank">
+                                                                <i class="feather-download"></i> Receipt
+                                                            </a>
+                                                        @endif
+                                                    </td>
+                                                </tr>
+                                            @endforeach
+                                        </tbody>
+                                    </table>
+                                </div>
+                            @endif
+                        </div>
+                    </div>
 
                     <!-- Donation -->
                     <div class="pgi-card">
