@@ -52,7 +52,7 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
         return $query->orderBy('created_at', 'desc')->get();
     }
 
-    /**
+       /**
      * @return array
      */
     public function headings(): array
@@ -61,10 +61,7 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             'S.No.',
             'RegDate & Time',
             'Member ID',
-            'Prefix',
-            'First Name',
-            'Middle Name',
-            'Last Name',
+            'Full Name', // ✅ 4 alag columns ki jagah ab 1 combined column
             'DOB',
             'Phone',
             'Whatsapp',
@@ -106,23 +103,31 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
         $profile = $registration->profile;
         $regType = $registration->registrationType;
         $payments = $registration->payments;
-        $lastPayment = $payments->last(); // Latest payment record
+        $lastPayment = $payments->last(); 
         $accompanyingPersons = $registration->accompanyingPersons;
 
-        // ✅ Calculate specific successful payment amounts dynamically
-        $membershipFeePaid = $payments->where('type', 'registration')->where('status', 'success')->sum('amount');
-        $donationPaid = $payments->where('type', 'donation')->where('status', 'success')->sum('amount');
-        $accommodationPaid = $payments->where('type', 'accommodation')->where('status', 'success')->sum('amount');
-        $summitFeePaid = $payments->where('type', 'summit')->where('status', 'success')->sum('amount');
+        // ✅ Calculate amounts (pending + success both)
+        $membershipFeePaid = $payments->where('type', 'registration')->sum('amount');
+        $donationPaid = $payments->where('type', 'donation')->sum('amount');
+        $accommodationPaid = $payments->where('type', 'accommodation')->sum('amount');
+        $summitFeePaid = $payments->where('type', 'summit')->sum('amount');
+
+        // ✅ Smart Full Name Joining: Extra spaces hata dega agar middle name ya title blank ho
+        $nameParts = array_filter([
+            $profile->title ?? '',
+            $profile->firstname ?? '',
+            $profile->middlename ?? '',
+            $profile->lastname ?? ''
+        ]);
+        $fullName = !empty($nameParts) ? implode(' ', $nameParts) : 'N/A';
 
         return [
             $this->rowNumber++, // S.No.
             $registration->created_at ? $registration->created_at->format('d-m-Y H:i:s') : '',
             $registration->membership_id ?? 'N/A',
-            $profile->title ?? '',
-            $profile->firstname ?? '',
-            $profile->middlename ?? '',
-            $profile->lastname ?? '',
+            
+            $fullName, // ✅ Combined Full Name yahan aa gaya
+
             $profile->date_of_birth ?? '',
             $profile->contact_number ?? '',
             $profile->whatsapp_number ?? '',
@@ -133,7 +138,7 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             $profile->department ?? '',
             $profile->residence_country ?? '',
 
-            // State & Specialty (Ensure these columns exist in alumni_profiles)
+            // State & Specialty
             $profile->state_of_practice ?? 'N/A',
             $profile->current_practice_specialty ?? 'N/A',
 
@@ -142,16 +147,10 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
 
             ucfirst(str_replace('_', ' ', $registration->status)),
 
-            // Payment Details mapped to ACTUAL database columns
+            // Payment Details
             $lastPayment ? ucfirst(str_replace('_', ' ', $lastPayment->gateway)) : 'N/A',
-
-            // ✅ Transaction Date: Pehle registration table se check karega, phir payment created_at se
             $registration->payment_transaction_date ?? ($lastPayment ? $lastPayment->created_at->format('d-m-Y H:i:s') : ''),
-
-            // ✅ Order Id: Registration table ke payment_transaction_id se
             $registration->payment_transaction_id ?? 'N/A',
-
-            // ✅ Tracking ID / Bank Ref No: Payments table ke utr_number se (jo aapke controller mein save ho raha hai)
             $lastPayment ? ($lastPayment->utr_number ?? 'N/A') : 'N/A',
             $lastPayment ? ($lastPayment->utr_number ?? 'N/A') : 'N/A',
 
@@ -160,9 +159,10 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             $accompanyingPersons->pluck('name')->join(', ') ?: 'N/A',
             $accompanyingPersons->sum('charge'),
 
-            // Accommodation Details (Ensure this column exists in alumni_registrations or alumni_profiles)
+            // Accommodation Details
             $registration->accommodation_details ?? 'N/A',
 
+            // Currency
             $lastPayment ? ($lastPayment->currency ?? 'INR') : 'INR',
 
             // Paid Amounts
@@ -174,7 +174,6 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             $registration->comment ?? '',
         ];
     }
-
     /**
      * @param Worksheet $sheet
      * @return array
