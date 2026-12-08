@@ -69,13 +69,13 @@
                 <div class="header-left">
                     <div class="logo logo-dark">
                         <a href="{{ route('home') }}">
-                            <img src="assets/images/logo/pgi-logo.png" alt="Education Logo Images">
+                            <img src="https://pgialumni.teemac.co.in/assets/images/logo/pgi-logo.png" alt="Education Logo Images">
                         </a>
                     </div>
 
                     <div class="logo d-none logo-light">
                         <a href="{{ route('home') }}">
-                            <img src="assets/images/dark/logo/pgi-logo.png" alt="Education Logo Images">
+                            <img src="https://pgialumni.teemac.co.in/assets/images/dark/logo/pgi-logo.png" alt="Education Logo Images">
                         </a>
                     </div>
                 </div>
@@ -281,13 +281,13 @@
                 <div class="logo">
                     <div class="logo logo-dark">
                         <a href="{{ route('home') }}">
-                            <img src="assets/images/logo/pgi-logo.png" alt="Education Logo Images">
+                            <img src="https://pgialumni.teemac.co.in/assets/images/logo/pgi-logo.png" alt="Education Logo Images">
                         </a>
                     </div>
 
                     <div class="logo d-none logo-light">
                         <a href="{{ route('home') }}">
-                            <img src="assets/images/dark/logo/pgi-logo.png" alt="Education Logo Images">
+                            <img src="https://pgialumni.teemac.co.in/assets/images/dark/logo/pgi-logo.png" alt="Education Logo Images">
                         </a>
                     </div>
                 </div>
