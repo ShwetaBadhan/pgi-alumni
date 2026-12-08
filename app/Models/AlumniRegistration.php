@@ -20,6 +20,7 @@ class AlumniRegistration extends Authenticatable
         'status',
         'membership_id',
         'comment',
+        'is_senior_citizen',
     ];
 
     protected $hidden = [
@@ -52,31 +53,44 @@ class AlumniRegistration extends Authenticatable
     {
         return $this->belongsTo(RegistrationType::class);
     }
-    protected static function boot()
-    {
-        parent::boot();
+  protected static function boot()
+{
+    parent::boot();
 
-        static::creating(function ($model) {
-            if (empty($model->membership_id)) {
+    static::creating(function ($model) {
+        // If membership_id is already set (e.g., in the claim flow for old PCAAS IDs), do nothing
+        if (!empty($model->membership_id)) {
+            return;
+        }
 
-                $lastPcaaspgNumber = static::withTrashed()
-                    ->where('membership_id', 'LIKE', 'PCAASPG%')
-                    ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 8) AS UNSIGNED)) as max_number")
-                    ->value('max_number');
+        if ($model->is_senior_citizen) {
+            // ✅ NEW SENIOR CITIZEN → PCASR
+            $lastNumber = static::withTrashed()
+                ->where('membership_id', 'LIKE', 'PCASR%')
+                ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 6) AS UNSIGNED)) as max_number")
+                ->value('max_number');
 
-                $lastPgaasNumber = static::withTrashed()
-                    ->where('membership_id', 'LIKE', 'PGAAS%')
-                    ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 6) AS UNSIGNED)) as max_number")
-                    ->value('max_number');
+            $nextNumber = ((int) $lastNumber) + 1;
+            $model->membership_id = 'PCASR' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT); // e.g., PCASR0001
+            
+        } else {
+            // ✅ STUDENT → PCAPG
+            $lastPcapgNumber = static::withTrashed()
+                ->where('membership_id', 'LIKE', 'PCAPG%')
+                ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 6) AS UNSIGNED)) as max_number")
+                ->value('max_number');
 
-                $maxNumber = max((int) $lastPcaaspgNumber, (int) $lastPgaasNumber);
+            // Keeping PGAAS check for backward compatibility with any legacy data
+            $lastPgaasNumber = static::withTrashed()
+                ->where('membership_id', 'LIKE', 'PGAAS%')
+                ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 6) AS UNSIGNED)) as max_number")
+                ->value('max_number');
 
-                $nextNumber = $maxNumber + 1;
-
-               $model->membership_id = 'PCAASPG' . $nextNumber;
-            }
-        });
-    }
+            $maxNumber = max((int) $lastPcapgNumber, (int) $lastPgaasNumber);
+            $model->membership_id = 'PCAPG' . str_pad($maxNumber + 1, 4, '0', STR_PAD_LEFT); // e.g., PCAPG0001
+        }
+    });
+}
 
     // Accessor
     public function getFullNameAttribute()

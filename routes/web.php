@@ -169,8 +169,7 @@ Route::middleware('auth')->group(function () {
     });
 
 
-
-    Route::middleware(['auth'])->prefix('abstract')->name('abstract.')->group(function () {
+ Route::middleware(['auth'])->prefix('abstract')->name('abstract.')->group(function () {
 
         // Categories
         Route::resource('categories', AbstractCategoryController::class);
@@ -197,7 +196,8 @@ Route::middleware('auth')->group(function () {
     // ✅ Accompanying Rate Settings (Simple Route)
     Route::get('/accompanying-rate', [AccompanyingRateController::class, 'index'])->name('accompanying-rate');
     Route::post('/accompanying-rate', [AccompanyingRateController::class, 'store'])->name('accompanying-rate.store');
-});
+
+ });
 // ==========================================
 // 4. ALUMNI FRONTEND AUTH ROUTES (MUST BE OUTSIDE THE MAIN AUTH GROUP)
 // ==========================================
@@ -236,8 +236,37 @@ Route::middleware(['auth:alumni'])->group(function () {
 });
 Route::post('/alumni-payments/{payment}/approve', [AlumniRegistrationController::class, 'approvePayment'])->name('alumni-payments.approve');
 
+// ==========================================
+// SENIOR CITIZEN / EXISTING MEMBER SEARCH FLOW
+// ==========================================
+Route::get('/member-portal', function () {
+    return view('frontend.pages.member-portal');
+})->name('alumni.member-portal');
 
+// ✅ Search page (GET)
+Route::get('/find-member', [AlumniRegistrationController::class, 'membershipSearchForm'])
+    ->name('alumni.membership');
 
+// ✅ Search submit (POST)
+Route::post('/find-member/search', [AlumniRegistrationController::class, 'membershipSearch'])
+    ->name('alumni.membership.search');
+
+// ✅ Claim form page (GET with ID)
+Route::get('/find-member/claim/{id}', [AlumniRegistrationController::class, 'claimForm'])
+    ->name('alumni.membership.claim.form');
+
+// ✅ Claim form submit (POST)
+Route::post('/find-member/claim', [AlumniRegistrationController::class, 'claimMembership'])
+    ->name('alumni.membership.claim');
+
+// ✅ Old URL redirects (backward compatibility)
+Route::get('/membership/search', function () {
+    return redirect()->route('alumni.membership');
+});
+
+Route::get('/membership/claim/{id}', function ($id) {
+    return redirect()->route('alumni.membership.claim.form', $id);
+});
 // ==========================================
 // Alumni Abstract Routes =
 // ==========================================
@@ -250,7 +279,7 @@ Route::middleware(['auth:alumni'])->group(function () {
     Route::get('/my-abstracts', [AlumniAbstractSubmissionController::class, 'mySubmissions'])->name('alumni.abstract.my-submissions');
     Route::get('/abstract-guidelines', [AlumniAbstractSubmissionController::class, 'guidelines'])->name('alumni.abstract.guidelines');
 
-    // Edit, Update, Delete (Inko bhi simple rakha hai)
+    // Edit, Update, Delete 
     Route::get('/abstract-submit/{submission}/edit', [AlumniAbstractSubmissionController::class, 'edit'])->name('alumni.abstract.edit');
     Route::put('/abstract-submit/{submission}', [AlumniAbstractSubmissionController::class, 'update'])->name('alumni.abstract.update');
     Route::delete('/abstract-submit/{submission}', [AlumniAbstractSubmissionController::class, 'destroy'])->name('alumni.abstract.destroy');

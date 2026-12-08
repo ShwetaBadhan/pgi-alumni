@@ -41,39 +41,44 @@
 
             {{-- Alumni (Dropdown) --}}
 
-            <li>
-                <a href="{{ route('alumni-registrations.index') }}">
-                    <i class="ri-graduation-cap-line"></i>
-                    <span>Alumni</span>
-                </a>
-                {{-- <ul class="sidebar-submenu">
+           <li class="dropdown">
+    <a href="javascript:void(0)">
+        <i class="ri-graduation-cap-line"></i>
+        <span>Alumni Registrations</span>
+    </a>
+    <ul class="sidebar-submenu">
 
-                    <li>
-                        <a href="{{ route('alumni-registrations.index', ['filter' => 'membership']) }}"
-                            class="{{ request('filter') == 'membership' ? 'active-menu' : '' }}">
-                            <i class="ri-circle-fill circle-icon w-auto"></i>
-                            Membership
-                        </a>
-                    </li>
+        {{-- ✅ PG Students --}}
+        <li>
+            <a href="{{ route('alumni-registrations.index', ['member_type' => 'pg']) }}"
+               class="{{ request('member_type') === 'pg' ? 'active-menu' : '' }}">
+                <i class="ri-circle-fill circle-icon w-auto"></i>
+                PG Students
+               
+            </a>
+        </li>
 
-                    <li>
-                        <a href="{{ route('alumni-registrations.index', ['filter' => 'summit']) }}"
-                            class="{{ request('filter') == 'summit' ? 'active-menu' : '' }}">
-                            <i class="ri-circle-fill circle-icon w-auto"></i>
-                            Membership + Global Summit
-                        </a>
-                    </li>
+        {{-- ✅ Senior Citizens --}}
+        <li>
+            <a href="{{ route('alumni-registrations.index', ['member_type' => 'senior']) }}"
+               class="{{ request('member_type') === 'senior' ? 'active-menu' : '' }}">
+                <i class="ri-circle-fill circle-icon w-auto"></i>
+                Senior Citizens
+                
+            </a>
+        </li>
 
-                    <li>
-                        <a href="{{ route('alumni-registrations.index', ['filter' => 'accommodation']) }}"
-                            class="{{ request('filter') == 'accommodation' ? 'active-menu' : '' }}">
-                            <i class="ri-circle-fill circle-icon w-auto"></i>
-                            Accommodation
-                        </a>
-                    </li>
+        {{-- ✅ All (No Filter) --}}
+        <li>
+            <a href="{{ route('alumni-registrations.index') }}"
+               class="{{ !request('member_type') ? 'active-menu' : '' }}">
+                <i class="ri-circle-fill circle-icon w-auto"></i>
+                All Members
+            </a>
+        </li>
 
-                </ul> --}}
-            </li>
+    </ul>
+</li>
             <li class="dropdown">
                 <a href="javascript:void(0)">
                     <i class="ri-graduation-cap-line"></i>

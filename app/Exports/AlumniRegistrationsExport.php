@@ -31,7 +31,16 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             'accompanyingPersons'
         ]);
 
-        // ✅ Apply the same filters as the index method so exported data matches the view
+        // ✅ NEW: Member Type Filter (PG Student vs Senior Citizen)
+        if ($this->request->filled('member_type')) {
+            if ($this->request->member_type === 'senior') {
+                $query->where('is_senior_citizen', true);
+            } elseif ($this->request->member_type === 'pg') {
+                $query->where('is_senior_citizen', false);
+            }
+        }
+
+        // ✅ Search Filter
         if ($this->request->filled('search')) {
             $search = $this->request->search;
             $query->where(function ($q) use ($search) {
@@ -44,6 +53,7 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             });
         }
 
+        // ✅ Status Filter
         if ($this->request->filled('status')) {
             $query->where('status', $this->request->status);
         }
@@ -52,7 +62,7 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
         return $query->orderBy('created_at', 'desc')->get();
     }
 
-       /**
+    /**
      * @return array
      */
     public function headings(): array
@@ -61,7 +71,7 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             'S.No.',
             'RegDate & Time',
             'Member ID',
-            'Full Name', // ✅ 4 alag columns ki jagah ab 1 combined column
+            'Full Name',
             'DOB',
             'Phone',
             'Whatsapp',
@@ -103,16 +113,16 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
         $profile = $registration->profile;
         $regType = $registration->registrationType;
         $payments = $registration->payments;
-        $lastPayment = $payments->last(); 
+        $lastPayment = $payments->last();
         $accompanyingPersons = $registration->accompanyingPersons;
 
-        // ✅ Calculate amounts (pending + success both)
+        // Calculate amounts
         $membershipFeePaid = $payments->where('type', 'registration')->sum('amount');
         $donationPaid = $payments->where('type', 'donation')->sum('amount');
         $accommodationPaid = $payments->where('type', 'accommodation')->sum('amount');
         $summitFeePaid = $payments->where('type', 'summit')->sum('amount');
 
-        // ✅ Smart Full Name Joining: Extra spaces hata dega agar middle name ya title blank ho
+        // Smart Full Name Joining
         $nameParts = array_filter([
             $profile->title ?? '',
             $profile->firstname ?? '',
@@ -122,12 +132,10 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
         $fullName = !empty($nameParts) ? implode(' ', $nameParts) : 'N/A';
 
         return [
-            $this->rowNumber++, // S.No.
+            $this->rowNumber++,
             $registration->created_at ? $registration->created_at->format('d-m-Y H:i:s') : '',
             $registration->membership_id ?? 'N/A',
-            
-            $fullName, // ✅ Combined Full Name yahan aa gaya
-
+            $fullName,
             $profile->date_of_birth ?? '',
             $profile->contact_number ?? '',
             $profile->whatsapp_number ?? '',
@@ -137,43 +145,29 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             $profile->degree_completed ?? '',
             $profile->department ?? '',
             $profile->residence_country ?? '',
-
-            // State & Specialty
             $profile->state_of_practice ?? 'N/A',
             $profile->current_practice_specialty ?? 'N/A',
-
             $regType->name ?? 'N/A',
             $regType->day_registration ?? 'N/A',
-
             ucfirst(str_replace('_', ' ', $registration->status)),
-
-            // Payment Details
             $lastPayment ? ucfirst(str_replace('_', ' ', $lastPayment->gateway)) : 'N/A',
             $registration->payment_transaction_date ?? ($lastPayment ? $lastPayment->created_at->format('d-m-Y H:i:s') : ''),
             $registration->payment_transaction_id ?? 'N/A',
             $lastPayment ? ($lastPayment->utr_number ?? 'N/A') : 'N/A',
             $lastPayment ? ($lastPayment->utr_number ?? 'N/A') : 'N/A',
-
-            // Accompanying Persons Details
             $accompanyingPersons->count(),
             $accompanyingPersons->pluck('name')->join(', ') ?: 'N/A',
             $accompanyingPersons->sum('charge'),
-
-            // Accommodation Details
             $registration->accommodation_details ?? 'N/A',
-
-            // Currency
             $lastPayment ? ($lastPayment->currency ?? 'INR') : 'INR',
-
-            // Paid Amounts
             $membershipFeePaid,
             $summitFeePaid,
             $donationPaid,
             $accommodationPaid,
-
             $registration->comment ?? '',
         ];
     }
+
     /**
      * @param Worksheet $sheet
      * @return array
@@ -181,7 +175,6 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
     public function styles(Worksheet $sheet)
     {
         return [
-            // Make the first row (headings) bold
             1 => ['font' => ['bold' => true]],
         ];
     }

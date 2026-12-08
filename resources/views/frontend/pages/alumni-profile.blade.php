@@ -19,10 +19,20 @@
             color: var(--ink);
         }
 
-        .pgi-profile h1, .pgi-profile h2, .pgi-profile h3, .pgi-profile .serif { font-family: 'Fraunces', serif; }
+        .pgi-profile h1,
+        .pgi-profile h2,
+        .pgi-profile h3,
+        .pgi-profile .serif {
+            font-family: 'Fraunces', serif;
+        }
 
-        .pgi-profile { padding: 48px 0 24px; }
-        .pgi-wrap { padding-bottom: 40px; }
+        .pgi-profile {
+            padding: 48px 0 24px;
+        }
+
+        .pgi-wrap {
+            padding-bottom: 40px;
+        }
 
         /* Cards */
         .pgi-card {
@@ -33,171 +43,673 @@
             margin-bottom: 24px;
             overflow: hidden;
         }
+
         .pgi-card-head {
-            display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
             padding: 16px 22px;
             border-bottom: 1px solid var(--line);
         }
-        .pgi-card-head h6 { margin: 0; font-size: 16.8px; font-weight: 700; color: var(--ink); }
-        .pgi-card-body { padding: 22px; }
+
+        .pgi-card-head h6 {
+            margin: 0;
+            font-size: 16.8px;
+            font-weight: 700;
+            color: var(--ink);
+        }
+
+        .pgi-card-body {
+            padding: 22px;
+        }
 
         /* Identity card */
-        .pgi-id { text-align: center; padding: 30px 22px 24px; }
+        .pgi-id {
+            text-align: center;
+            padding: 30px 22px 24px;
+        }
+
         .pgi-avatar {
-            width: 124px; height: 124px; border-radius: 50%;
-            object-fit: cover; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center;
-            border: 4px solid #fff; box-shadow: 0 0 0 2px var(--gold);
-            background: var(--teal); color: #fff; font: 700 44px 'Fraunces', serif;
+            width: 124px;
+            height: 124px;
+            border-radius: 50%;
+            object-fit: cover;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 4px solid #fff;
+            box-shadow: 0 0 0 2px var(--gold);
+            background: var(--teal);
+            color: #fff;
+            font: 700 44px 'Fraunces', serif;
         }
-        .pgi-id h5 { font-family: 'Fraunces', serif; font-size: 20.8px; margin-bottom: 8px; line-height: 1.3; }
+
+        .pgi-id h5 {
+            font-family: 'Fraunces', serif;
+            font-size: 20.8px;
+            margin-bottom: 8px;
+            line-height: 1.3;
+        }
+
         .pgi-chip {
-            display: inline-block; padding: 4px 12px; border-radius: 999px;
-            background: var(--teal-soft); color: var(--teal); font-size: 12.8px; font-weight: 600; margin-bottom: 18px;
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: var(--teal-soft);
+            color: var(--teal);
+            font-size: 12.8px;
+            font-weight: 600;
+            margin-bottom: 18px;
         }
-        .pgi-contact { text-align: left; border-top: 1px solid var(--line); padding-top: 16px; margin-bottom: 18px; }
-        .pgi-contact div { display: flex; gap: 12px; align-items: flex-start; padding: 8px 0; font-size: 14.72px; word-break: break-word; }
-        .pgi-contact i { color: var(--teal); margin-top: 3px; }
-        .pgi-contact small { display: block; color: var(--muted); font-size: 12px; }
+
+        .pgi-contact {
+            text-align: left;
+            border-top: 1px solid var(--line);
+            padding-top: 16px;
+            margin-bottom: 18px;
+        }
+
+        .pgi-contact div {
+            display: flex;
+            gap: 12px;
+            align-items: flex-start;
+            padding: 8px 0;
+            font-size: 14.72px;
+            word-break: break-word;
+        }
+
+        .pgi-contact i {
+            color: var(--teal);
+            margin-top: 3px;
+        }
+
+        .pgi-contact small {
+            display: block;
+            color: var(--muted);
+            font-size: 12px;
+        }
 
         /* Conclave banner */
         .pgi-banner {
-            display: flex; gap: 18px; align-items: center;
-            background: var(--gold-soft); border: 1px solid #ecd9ab; border-left: 5px solid var(--gold);
-            border-radius: 14px; padding: 20px 24px; margin-bottom: 24px;
+            display: flex;
+            gap: 18px;
+            align-items: center;
+            background: var(--gold-soft);
+            border: 1px solid #ecd9ab;
+            border-left: 5px solid var(--gold);
+            border-radius: 14px;
+            padding: 20px 24px;
+            margin-bottom: 24px;
         }
+
         .pgi-banner .badge-ico {
-            flex: none; width: 52px; height: 52px; border-radius: 50%;
-            background: var(--gold); color: #fff; display: grid; place-items: center; font-size: 24px;
+            flex: none;
+            width: 52px;
+            height: 52px;
+            border-radius: 50%;
+            background: var(--gold);
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-size: 24px;
         }
-        .pgi-banner h6 { font-family: 'Fraunces', serif; font-size: 18.4px; margin-bottom: 4px; }
-        .pgi-banner p { margin: 0; color: #5b4a22; font-size: 15.2px; }
+
+        .pgi-banner h6 {
+            font-family: 'Fraunces', serif;
+            font-size: 18.4px;
+            margin-bottom: 4px;
+        }
+
+        .pgi-banner p {
+            margin: 0;
+            color: #5b4a22;
+            font-size: 15.2px;
+        }
 
         /* Details grid */
-        .pgi-details { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0; }
-        .pgi-details .item { padding: 16px 22px; border-bottom: 1px solid var(--line); }
-        .pgi-details .item:nth-child(odd) { border-right: 1px solid var(--line); }
-        .pgi-details .item.full { grid-column: 1 / -1; border-right: 0; }
-        .pgi-details dt { color: var(--muted); font-size: 12.8px; font-weight: 500; margin-bottom: 3px; }
-        .pgi-details dd { margin: 0; font-weight: 600; word-break: break-word; }
+        .pgi-details {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0;
+        }
+
+        .pgi-details .item {
+            padding: 16px 22px;
+            border-bottom: 1px solid var(--line);
+        }
+
+        .pgi-details .item:nth-child(odd) {
+            border-right: 1px solid var(--line);
+        }
+
+        .pgi-details .item.full {
+            grid-column: 1 / -1;
+            border-right: 0;
+        }
+
+        .pgi-details dt {
+            color: var(--muted);
+            font-size: 12.8px;
+            font-weight: 500;
+            margin-bottom: 3px;
+        }
+
+        .pgi-details dd {
+            margin: 0;
+            font-weight: 600;
+            word-break: break-word;
+        }
 
         /* Tables */
-        .pgi-table { width: 100%; border-collapse: collapse; font-size: 14.72px; }
-        .pgi-table th {
-            background: var(--paper); color: var(--muted); font-size: 12.8px; font-weight: 600;
-            text-align: left; padding: 12px 16px; white-space: nowrap;
+        .pgi-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14.72px;
         }
-        .pgi-table td { padding: 14px 16px; border-top: 1px solid var(--line); vertical-align: middle; }
-        .pgi-table tbody tr:hover { background: #fafbfc; }
-        .amount { font-weight: 700; color: var(--teal); white-space: nowrap; }
 
-        .pgi-pill { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 12.48px; font-weight: 600; white-space: nowrap; }
-        .pill-yes { background: #dcf3e6; color: #17693a; }
-        .pill-no { background: #eef1f5; color: var(--muted); }
-        .pill-info { background: #dcecf9; color: #1d5a94; }
-        .pill-warn { background: #fdecc8; color: #8a5a00; }
-        .pill-donation { background: #ece4f8; color: #5b34a0; }
-        .pill-accomp { background: #d9f1f5; color: #0e6272; }
-        .pill-member { background: #dfe8f7; color: #2a4b8d; }
+        .pgi-table th {
+            background: var(--paper);
+            color: var(--muted);
+            font-size: 12.8px;
+            font-weight: 600;
+            text-align: left;
+            padding: 12px 16px;
+            white-space: nowrap;
+        }
 
-        .empty-state { text-align: center; padding: 36px 20px; color: var(--muted); }
-        .empty-state i { font-size: 32px; color: #b8c2cf; display: block; margin-bottom: 8px; }
+        .pgi-table td {
+            padding: 14px 16px;
+            border-top: 1px solid var(--line);
+            vertical-align: middle;
+        }
+
+        .pgi-table tbody tr:hover {
+            background: #fafbfc;
+        }
+
+        .amount {
+            font-weight: 700;
+            color: var(--teal);
+            white-space: nowrap;
+        }
+
+        .pgi-pill {
+            display: inline-block;
+            padding: 3px 11px;
+            border-radius: 999px;
+            font-size: 12.48px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .pill-yes {
+            background: #dcf3e6;
+            color: #17693a;
+        }
+
+        .pill-no {
+            background: #eef1f5;
+            color: var(--muted);
+        }
+
+        .pill-info {
+            background: #dcecf9;
+            color: #1d5a94;
+        }
+
+        .pill-warn {
+            background: #fdecc8;
+            color: #8a5a00;
+        }
+
+        .pill-donation {
+            background: #ece4f8;
+            color: #5b34a0;
+        }
+
+        .pill-accomp {
+            background: #d9f1f5;
+            color: #0e6272;
+        }
+
+        .pill-member {
+            background: #dfe8f7;
+            color: #2a4b8d;
+        }
+
+        .pill-legacy {
+            background: #e4f1f0;
+            color: #1b1973;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 36px 20px;
+            color: var(--muted);
+        }
+
+        .empty-state i {
+            font-size: 32px;
+            color: #b8c2cf;
+            display: block;
+            margin-bottom: 8px;
+        }
 
         /* Buttons */
         .pgi-profile .btn-pgi {
-            background: var(--teal); color: #fff; border: 0; border-radius: 10px;
-            padding: 9px 18px; font-weight: 600; font-size: 14.4px; transition: background .2s;
+            background: var(--teal);
+            color: #fff;
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-weight: 600;
+            font-size: 14.4px;
+            transition: background .2s;
         }
-        .pgi-profile .btn-pgi:hover { background: #4a478f; color: #fff; }
-        .pgi-profile .btn-gold { background: var(--gold); color: #fff; border: 0; border-radius: 10px; padding: 9px 18px; font-weight: 600; font-size: 14.4px; }
-        .pgi-profile .btn-gold:hover { background: #b0822f; color: #fff; }
+
+        .pgi-profile .btn-pgi:hover {
+            background: #4a478f;
+            color: #fff;
+        }
+
+        .pgi-profile .btn-gold {
+            background: var(--gold);
+            color: #fff;
+            border: 0;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-weight: 600;
+            font-size: 14.4px;
+        }
+
+        .pgi-profile .btn-gold:hover {
+            background: #b0822f;
+            color: #fff;
+        }
+
         .pgi-profile .btn-ghost {
-            background: #fff; color: #b3261e; border: 1px solid #f0c9c6; border-radius: 10px;
-            padding: 9px 18px; font-weight: 600; font-size: 14.4px; width: 100%;
+            background: #fff;
+            color: #b3261e;
+            border: 1px solid #f0c9c6;
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-weight: 600;
+            font-size: 14.4px;
+            width: 100%;
         }
-        .pgi-profile .btn-ghost:hover { background: #fdf0ef; }
-        .pgi-profile :focus-visible { outline: 3px solid rgba(15, 107, 107, .4); outline-offset: 2px; }
+
+        .pgi-profile .btn-ghost:hover {
+            background: #fdf0ef;
+        }
+
+        .pgi-profile :focus-visible {
+            outline: 3px solid rgba(15, 107, 107, .4);
+            outline-offset: 2px;
+        }
 
         /* Donation tiles */
-        .donate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 12px; margin-bottom: 18px; }
-        .donate-tile { position: relative; }
-        .donate-tile input { position: absolute; opacity: 0; inset: 0; cursor: pointer; }
-        .donate-tile span {
-            display: block; text-align: center; padding: 14px 8px; border: 2px solid var(--line);
-            border-radius: 12px; font-weight: 700; background: #fff; transition: border-color .15s, background .15s;
+        .donate-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-bottom: 18px;
         }
-        .donate-tile input:checked + span { border-color: var(--teal); background: var(--teal-soft); color: var(--teal); }
-        .donate-tile input:focus-visible + span { outline: 3px solid rgba(15, 107, 107, .4); }
-        .donate-tile span small { display: block; font-weight: 500; color: var(--muted); font-size: 11.52px; }
+
+        .donate-tile {
+            position: relative;
+        }
+
+        .donate-tile input {
+            position: absolute;
+            opacity: 0;
+            inset: 0;
+            cursor: pointer;
+        }
+
+        .donate-tile span {
+            display: block;
+            text-align: center;
+            padding: 14px 8px;
+            border: 2px solid var(--line);
+            border-radius: 12px;
+            font-weight: 700;
+            background: #fff;
+            transition: border-color .15s, background .15s;
+        }
+
+        .donate-tile input:checked+span {
+            border-color: var(--teal);
+            background: var(--teal-soft);
+            color: var(--teal);
+        }
+
+        .donate-tile input:focus-visible+span {
+            outline: 3px solid rgba(15, 107, 107, .4);
+        }
+
+        .donate-tile span small {
+            display: block;
+            font-weight: 500;
+            color: var(--muted);
+            font-size: 11.52px;
+        }
 
         /* Modal */
         .pgi-modal {
-            --ink: #14263a; --teal: #1a1974; --teal-soft: #e4f1f0; --gold: #c8963e;
-            --paper: #f4f6f8; --line: #e3e8ee; --muted: #64748b; color: var(--ink);
+            --ink: #14263a;
+            --teal: #1a1974;
+            --teal-soft: #e4f1f0;
+            --gold: #c8963e;
+            --paper: #f4f6f8;
+            --line: #e3e8ee;
+            --muted: #64748b;
+            color: var(--ink);
         }
+
         .pgi-modal .btn-pgi {
-            background: var(--teal); color: #fff; border: 0; border-radius: 10px;
-            padding: 10px 22px; font-weight: 600; transition: background .2s; cursor: pointer;
+            background: var(--teal);
+            color: #fff;
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 22px;
+            font-weight: 600;
+            transition: background .2s;
+            cursor: pointer;
         }
-        .pgi-modal .btn-pgi:hover { background: #4a478f; color: #fff; }
-        .pgi-modal .btn-light { background: #fff; border: 1px solid var(--line); color: var(--ink); }
-        .pgi-modal :focus-visible { outline: 3px solid rgba(15, 107, 107, .4); outline-offset: 2px; }
-        .pgi-modal .form-check-input { width: 20px; height: 20px; margin-top: 2px; cursor: pointer; }
-        .pgi-modal .form-check-input:checked { background-color: var(--teal); border-color: var(--teal); }
-        .pgi-modal .form-check-inline { margin-right: 24px; }
-        .pgi-modal .modal-header .modal-title { color: #fff; }
 
-        .pgi-modal .modal-content { border: 0; border-radius: 16px; overflow: hidden; }
-        .pgi-modal .modal-header { background: var(--ink); color: #fff; border: 0; padding: 18px 24px; }
-        .pgi-modal .modal-title { font-family: 'Fraunces', serif; color: #fff; }
-        .pgi-modal .btn-close { filter: invert(1); }
-        .pgi-modal .modal-body { background: var(--paper); padding: 24px; }
-        .pgi-modal .q-block { background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 16px 18px; margin-bottom: 16px; }
-        .pgi-modal .form-control { border-radius: 10px; min-height: 45px; }
-        .pgi-modal .modal-footer { border-top: 1px solid var(--line); }
+        .pgi-modal .btn-pgi:hover {
+            background: #4a478f;
+            color: #fff;
+        }
 
+        .pgi-modal .btn-light {
+            background: #fff;
+            border: 1px solid var(--line);
+            color: var(--ink);
+        }
 
-        /* Explicit type scale (overrides theme defaults) */
-        .pgi-profile { font-size: 16px; line-height: 1.55; }
-        .pgi-profile h5, .pgi-profile h6, .pgi-profile dt, .pgi-profile dd, .pgi-profile th, .pgi-profile td,
-        .pgi-profile label, .pgi-profile small, .pgi-profile button, .pgi-profile p, .pgi-profile span { font-family: 'DM Sans', sans-serif; }
-        .pgi-profile .pgi-id h5 { font-family: 'Fraunces', serif; font-size: 22px; font-weight: 700; }
-        .pgi-profile .pgi-banner h6 { font-family: 'Fraunces', serif; font-size: 20px; font-weight: 700; }
-        .pgi-profile .pgi-banner p { font-size: 16px; line-height: 1.5; }
-        .pgi-profile .pgi-card-head h6 { font-size: 18px; font-weight: 700; }
-        .pgi-profile .pgi-chip { font-size: 14px; }
-        .pgi-profile .pgi-contact div { font-size: 16px; }
-        .pgi-profile .pgi-contact small { font-size: 13px; margin-bottom: 1px; }
-        .pgi-profile .pgi-contact i { font-size: 18px; }
-        .pgi-profile .pgi-details dt { font-size: 14px; font-weight: 500; }
-        .pgi-profile .pgi-details dd { font-size: 17px; font-weight: 600; line-height: 1.4; }
-        .pgi-profile .pgi-table th { font-size: 14px; }
-        .pgi-profile .pgi-table td { font-size: 15px; }
-        .pgi-profile .pgi-pill { font-size: 13px; }
-        .pgi-profile .donate-tile span { font-size: 20px; }
-        .pgi-profile .donate-tile span small { font-size: 12px; }
-        .pgi-profile .btn-pgi, .pgi-profile .btn-gold, .pgi-profile .btn-ghost { font-size: 15px; line-height: 1.4; }
-        .pgi-profile .banner-ico i, .pgi-profile .badge-ico i { font-size: 26px; line-height: 1; }
-        .pgi-modal { font-family: 'DM Sans', sans-serif; font-size: 16px; }
-        .pgi-modal .form-label { font-size: 15px; font-weight: 600; margin-bottom: 6px; }
-        .pgi-modal .form-label.small { font-size: 14px; }
-        .pgi-modal .form-check-label { font-size: 16px; }
-        .pgi-modal .modal-title { font-size: 22px; }
-        .pgi-modal .form-control { font-size: 16px; }
-        .pgi-modal .q-block > .form-label.fw-bold { font-size: 17px; font-weight: 700; display: block; margin-bottom: 10px; }
-        .pgi-modal .btn-pgi, .pgi-modal .btn-light { font-size: 15px; }
-        .pgi-modal .btn-light { border-radius: 10px; padding: 9px 18px; font-weight: 600; }
+        .pgi-modal :focus-visible {
+            outline: 3px solid rgba(15, 107, 107, .4);
+            outline-offset: 2px;
+        }
+
+        .pgi-modal .form-check-input {
+            width: 20px;
+            height: 20px;
+            margin-top: 2px;
+            cursor: pointer;
+        }
+
+        .pgi-modal .form-check-input:checked {
+            background-color: var(--teal);
+            border-color: var(--teal);
+        }
+
+        .pgi-modal .form-check-inline {
+            margin-right: 24px;
+        }
+
+        .pgi-modal .modal-header .modal-title {
+            color: #fff;
+        }
+
+        .pgi-modal .modal-content {
+            border: 0;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .pgi-modal .modal-header {
+            background: var(--ink);
+            color: #fff;
+            border: 0;
+            padding: 18px 24px;
+        }
+
+        .pgi-modal .modal-title {
+            font-family: 'Fraunces', serif;
+            color: #fff;
+        }
+
+        .pgi-modal .btn-close {
+            filter: invert(1);
+        }
+
+        .pgi-modal .modal-body {
+            background: var(--paper);
+            padding: 24px;
+        }
+
+        .pgi-modal .q-block {
+            background: #fff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            padding: 16px 18px;
+            margin-bottom: 16px;
+        }
+
+        .pgi-modal .form-control {
+            border-radius: 10px;
+            min-height: 45px;
+        }
+
+        .pgi-modal .modal-footer {
+            border-top: 1px solid var(--line);
+        }
+
+        /* Legacy payment section */
+        .legacy-payment-box {
+            background: #eaf6ee;
+            border: 1px solid #c6e5d1;
+            border-left: 5px solid #17693a;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+        }
+
+        .legacy-payment-box h6 {
+            color: #1c4a2c;
+            font-family: 'Fraunces', serif;
+            font-size: 17px;
+            font-weight: 700;
+            margin: 0 0 10px;
+        }
+
+        .legacy-payment-box p {
+            color: #1c4a2c;
+            margin: 0 0 6px;
+            font-size: 14.5px;
+        }
+
+        .legacy-payment-box p:last-child {
+            margin: 0;
+        }
+
+        .legacy-payment-box strong {
+            font-weight: 700;
+        }
+
+        /* Explicit type scale */
+        .pgi-profile {
+            font-size: 16px;
+            line-height: 1.55;
+        }
+
+        .pgi-profile h5,
+        .pgi-profile h6,
+        .pgi-profile dt,
+        .pgi-profile dd,
+        .pgi-profile th,
+        .pgi-profile td,
+        .pgi-profile label,
+        .pgi-profile small,
+        .pgi-profile button,
+        .pgi-profile p,
+        .pgi-profile span {
+            font-family: 'DM Sans', sans-serif;
+        }
+
+        .pgi-profile .pgi-id h5 {
+            font-family: 'Fraunces', serif;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .pgi-profile .pgi-banner h6 {
+            font-family: 'Fraunces', serif;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .pgi-profile .pgi-banner p {
+            font-size: 16px;
+            line-height: 1.5;
+        }
+
+        .pgi-profile .pgi-card-head h6 {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .pgi-profile .pgi-chip {
+            font-size: 14px;
+        }
+
+        .pgi-profile .pgi-contact div {
+            font-size: 16px;
+        }
+
+        .pgi-profile .pgi-contact small {
+            font-size: 13px;
+            margin-bottom: 1px;
+        }
+
+        .pgi-profile .pgi-contact i {
+            font-size: 18px;
+        }
+
+        .pgi-profile .pgi-details dt {
+            font-size: 14px;
+            font-weight: 500;
+        }
+
+        .pgi-profile .pgi-details dd {
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.4;
+        }
+
+        .pgi-profile .pgi-table th {
+            font-size: 14px;
+        }
+
+        .pgi-profile .pgi-table td {
+            font-size: 13px;
+        }
+
+        .pgi-profile .pgi-pill {
+            font-size: 13px;
+        }
+
+        .pgi-profile .donate-tile span {
+            font-size: 20px;
+        }
+
+        .pgi-profile .donate-tile span small {
+            font-size: 12px;
+        }
+
+        .pgi-profile .btn-pgi,
+        .pgi-profile .btn-gold,
+        .pgi-profile .btn-ghost {
+            font-size: 15px;
+            line-height: 1.4;
+        }
+
+        .pgi-profile .banner-ico i,
+        .pgi-profile .badge-ico i {
+            font-size: 26px;
+            line-height: 1;
+        }
+
+        .pgi-modal {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 16px;
+        }
+
+        .pgi-modal .form-label {
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .pgi-modal .form-label.small {
+            font-size: 14px;
+        }
+
+        .pgi-modal .form-check-label {
+            font-size: 16px;
+        }
+
+        .pgi-modal .modal-title {
+            font-size: 22px;
+        }
+
+        .pgi-modal .form-control {
+            font-size: 16px;
+        }
+
+        .pgi-modal .q-block>.form-label.fw-bold {
+            font-size: 17px;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .pgi-modal .btn-pgi,
+        .pgi-modal .btn-light {
+            font-size: 15px;
+        }
+
+        .pgi-modal .btn-light {
+            border-radius: 10px;
+            padding: 9px 18px;
+            font-weight: 600;
+        }
 
         @media (max-width: 767px) {
-            .pgi-details { grid-template-columns: 1fr; }
-            .pgi-details .item:nth-child(odd) { border-right: 0; }
-            .pgi-banner { flex-direction: column; text-align: center; }
+            .pgi-details {
+                grid-template-columns: 1fr;
+            }
+
+            .pgi-details .item:nth-child(odd) {
+                border-right: 0;
+            }
+
+            .pgi-banner {
+                flex-direction: column;
+                text-align: center;
+            }
         }
-        @media (prefers-reduced-motion: reduce) { .pgi-profile * { transition: none !important; } }
+
+        @media (prefers-reduced-motion: reduce) {
+            .pgi-profile * {
+                transition: none !important;
+            }
+        }
     </style>
 
     @php
         $p = $user->profile;
         $fullName = trim(($p->title ?? '') . ' ' . ($p->firstname ?? '') . ' ' . ($p->lastname ?? ''));
+
+        // Safe initialization — default false if controller doesn't pass
+        $hasOldPayment = $hasOldPayment ?? false;
+        $oldPayments = $oldPayments ?? collect();
+
         $details = [
             ['Degree completed from PGIMER', $p->degree_completed ?? 'NA', true],
             ['Department', $p->department ?? 'NA', false],
@@ -236,8 +748,8 @@
                 <div class="col-lg-4">
                     <div class="pgi-card pgi-id">
                         @if ($user->documents && $user->documents->profile_photo_path)
-                            <img src="{{ asset('storage/' . $user->documents->profile_photo_path) }}"
-                                class="pgi-avatar" alt="Profile photo">
+                            <img src="{{ asset('storage/' . $user->documents->profile_photo_path) }}" class="pgi-avatar"
+                                alt="Profile photo">
                         @else
                             <div class="pgi-avatar">{{ strtoupper(substr($p->firstname ?? 'U', 0, 1)) }}</div>
                         @endif
@@ -257,11 +769,11 @@
                             </div>
                             <div>
                                 <i class="feather-phone"></i>
-                                <span><small>Mobile</small>+91{{ $p->contact_number ?? 'N/A' }}</span>
+                                <span><small>Mobile</small>{{ $p->contact_number ?? 'N/A' }}</span>
                             </div>
                             <div>
                                 <i class="feather-message-circle"></i>
-                                <span><small>WhatsApp</small>+91{{ $p->whatsapp_number ?? ($p->contact_number ?? 'N/A') }}</span>
+                                <span><small>WhatsApp</small>{{ $p->whatsapp_number ?? ($p->contact_number ?? 'N/A') }}</span>
                             </div>
                         </div>
 
@@ -280,29 +792,95 @@
                         <div class="badge-ico"><i class="feather-gift"></i></div>
                         <div>
                             <h6>Your membership includes free conclave entry</h6>
-                            <p>You can attend the <strong>Global PGI Alumni Conclave at no cost</strong>. Your membership is worth Rs. 12,000.</p>
+                            <p>You can attend the <strong>Global PGI Alumni Conclave at no cost</strong>. Your membership is
+                                worth Rs. 12,000.</p>
                         </div>
                     </div>
 
-                                        @if ($user->payments->isEmpty())
-                        <div class="pgi-banner" style="background: linear-gradient(to right, var(--gold-soft), #ffffff); border: 1px solid rgba(200, 150, 62, 0.3); border-left: 5px solid var(--gold); box-shadow: 0 4px 15px rgba(200, 150, 62, 0.1);">
-                            <div class="badge-ico" style="background: var(--gold); box-shadow: 0 4px 12px rgba(200, 150, 62, 0.25);">
+                    {{-- PAYMENT STATUS BANNERS — Clean logic --}}
+                    @php
+                        $showPaymentButton = $user->payments->isEmpty() && !$hasOldPayment;
+                        $hasAnyPayment = $user->payments->isNotEmpty() || $hasOldPayment;
+                    @endphp
+
+                    {{-- 1. Payment pending banner (students + unpaid seniors) --}}
+                    @if ($showPaymentButton)
+                        <div class="pgi-banner"
+                            style="background: linear-gradient(to right, var(--gold-soft), #ffffff); border: 1px solid rgba(200, 150, 62, 0.3); border-left: 5px solid var(--gold); box-shadow: 0 4px 15px rgba(200, 150, 62, 0.1);">
+                            <div class="badge-ico"
+                                style="background: var(--gold); box-shadow: 0 4px 12px rgba(200, 150, 62, 0.25);">
                                 <i class="feather-unlock"></i>
                             </div>
                             <div class="w-100">
                                 <h6 style="color: var(--ink); font-size: 19px;">Activate Your Alumni Membership</h6>
                                 <p style="color: #5b4a22; margin-bottom: 16px; line-height: 1.6; font-size: 15px;">
-                                    Your profile has been successfully created. To unlock your official Membership ID, conclave access, and exclusive alumni benefits, please complete your registration payment.
+                                    @if ($user->is_senior_citizen)
+                                        Your account has been reactivated with your Member ID. To unlock your conclave access
+                                        and alumni benefits, please complete the membership payment.
+                                    @else
+                                        Your profile has been successfully created. To unlock your official Membership ID,
+                                        conclave access, and exclusive alumni benefits, please complete your registration payment.
+                                    @endif
                                 </p>
-                                <a href="{{ route('alumni.payment') }}" class="btn-gold" style="display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(200, 150, 62, 0.25); transition: all 0.2s ease;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(200, 150, 62, 0.35)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(200, 150, 62, 0.25)'">
+                                <a href="{{ route('alumni.payment') }}" class="btn-gold"
+                                    style="display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(200, 150, 62, 0.25); transition: all 0.2s ease;"
+                                    onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(200, 150, 62, 0.35)'"
+                                    onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(200, 150, 62, 0.25)'">
                                     <i class="feather-credit-card"></i> Proceed to Payment
                                 </a>
                             </div>
                         </div>
                     @endif
+
+                    {{-- 2. Legacy payment verified banner (claimed seniors with old payment) --}}
+                    @if ($hasOldPayment)
+                        <div class="pgi-banner"
+                            style="background: #eaf6ee; border: 1px solid #c6e5d1; border-left: 5px solid #17693a;">
+                            <div class="badge-ico" style="background: #17693a;">
+                                <i class="feather-check-circle"></i>
+                            </div>
+                            <div>
+                                <h6 style="color: #1c4a2c;">Membership Payment Already on Record</h6>
+                                <p style="margin: 0; color: #1c4a2c;">Your legacy payment from the previous PCAAS registration
+                                    is verified. No further payment is required.</p>
+                            </div>
+                        </div>
+                    @endif
+
+                    {{-- 3. EXPLICIT CONTRIBUTION BANNER — for ALL registered senior citizens --}}
+                    @if ($user->is_senior_citizen)
+                        <div class="pgi-banner"
+                            style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: #fff;">
+                            <div class="badge-ico" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px);">
+                                <i class="feather-heart"></i>
+                            </div>
+                            <div class="w-100">
+                                <h6 style="color: #fff; font-size: 19px; margin-bottom: 8px;">Support PGI Alumni Society</h6>
+                                <p
+                                    style="color: rgba(255,255,255,0.95); margin-bottom: 16px; line-height: 1.6; font-size: 15px;">
+                                    As a valued senior member, you can contribute to the PGI Alumni Society and the
+                                    Poor Patients Fund. Contributions can be made <strong>online right now</strong> or
+                                    <strong>on the spot at the conclave venue</strong>.
+                                </p>
+                                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                                    <a href="#donation-section" class="btn-pgi"
+                                        style="background: #fff; color: #667eea; text-decoration: none;"
+                                        onclick="document.getElementById('donation-section').scrollIntoView({behavior: 'smooth'}); return false;">
+                                        <i class="feather-heart"></i> Contribute Online Now
+                                    </a>
+                                    <span style="color: rgba(255,255,255,0.9); font-size: 14px; align-self: center;">
+                                        <i class="feather-info"></i> On-spot contributions also welcome at the venue
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    @endif
+
                     <!-- Personal Details -->
                     <div class="pgi-card">
-                        <div class="pgi-card-head"><h6>Personal details</h6></div>
+                        <div class="pgi-card-head">
+                            <h6>Personal details</h6>
+                        </div>
                         <dl class="pgi-details mb-0">
                             @foreach ($details as [$label, $value, $full])
                                 <div class="item {{ $full ? 'full' : '' }}">
@@ -343,9 +921,15 @@
                                                 <td class="fw-semibold">{{ $person->title }} {{ $person->name }}</td>
                                                 <td>{{ $person->age ?? 'N/A' }}</td>
                                                 <td>{{ $person->gender ?? 'N/A' }}</td>
-                                                <td><span class="pgi-pill {{ $person->is_alumni ? 'pill-yes' : 'pill-no' }}">{{ $person->is_alumni ? 'Yes' : 'No' }}</span></td>
-                                                <td><span class="pgi-pill {{ $person->alumni_membership_id ? 'pill-info' : 'pill-no' }}">{{ $person->alumni_membership_id ? 'Yes' : 'No' }}</span></td>
-                                                <td><span class="pgi-pill {{ $person->wants_membership ? 'pill-warn' : 'pill-no' }}">{{ $person->wants_membership ? 'Yes' : 'No' }}</span></td>
+                                                <td><span
+                                                        class="pgi-pill {{ $person->is_alumni ? 'pill-yes' : 'pill-no' }}">{{ $person->is_alumni ? 'Yes' : 'No' }}</span>
+                                                </td>
+                                                <td><span
+                                                        class="pgi-pill {{ $person->alumni_membership_id ? 'pill-info' : 'pill-no' }}">{{ $person->alumni_membership_id ? 'Yes' : 'No' }}</span>
+                                                </td>
+                                                <td><span
+                                                        class="pgi-pill {{ $person->wants_membership ? 'pill-warn' : 'pill-no' }}">{{ $person->wants_membership ? 'Yes' : 'No' }}</span>
+                                                </td>
                                                 <td class="amount">INR {{ number_format($person->charge, 2) }}</td>
                                             </tr>
                                         @endforeach
@@ -360,105 +944,162 @@
                         @endif
                     </div>
 
-                                        <!-- Payment History & Status -->
+                    <!-- Payment History & Status -->
                     <div class="pgi-card">
                         <div class="pgi-card-head">
                             <h6>Payment Status & History</h6>
-                            
+
                             @if ($user->payments->where('status', 'pending')->isNotEmpty())
                                 <a href="{{ route('alumni.payment') }}" class="btn-gold">
                                     <i class="feather-credit-card"></i> Complete pending payments
                                 </a>
                             @endif
                         </div>
-                        
+
                         <div class="pgi-card-body">
-                            @if ($user->payments->isEmpty())
-                                <!-- ✅ Empty State with Payment Link -->
+                            @if (!$hasAnyPayment)
+                                <!-- Empty State with Payment Link -->
                                 <div class="empty-state">
-                                    <i class="feather-credit-card" style="font-size: 48px; color: #b8c2cf; margin-bottom: 16px;"></i>
+                                    <i class="feather-credit-card"
+                                        style="font-size: 48px; color: #b8c2cf; margin-bottom: 16px;"></i>
                                     <h5 class="fw-bold mb-2">No Payments Found</h5>
-                                    <p class="text-muted mb-4">You haven't made any payments yet. Complete your registration payment to activate your membership.</p>
+                                    <p class="text-muted mb-4">You haven't made any payments yet. Complete your registration
+                                        payment to activate your membership.</p>
                                     <a href="{{ route('alumni.payment') }}" class="btn-pgi">
                                         <i class="feather-arrow-right-circle"></i> Go to Payment Page
                                     </a>
                                 </div>
                             @else
-                                <!-- Existing Payment Table -->
-                                <div class="table-responsive">
-                                    <table class="pgi-table">
-                                        <thead>
-                                            <tr>
-                                                <th>Receipt ID</th>
-                                                <th>Date</th>
-                                                <th>Type</th>
-                                                <th>Amount</th>
-                                                <th>Status</th>
-                                                <th>Action</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach ($user->payments->sortByDesc('created_at') as $payment)
+                                {{-- Legacy Payment Summary (if old CSV payment exists) --}}
+                                @if ($hasOldPayment && $oldPayments->isNotEmpty())
+                                    <div class="legacy-payment-box">
+                                        <h6><i class="feather-archive" style="margin-right: 8px;"></i>Legacy Payments from Previous
+                                            PCAAS Registration</h6>
+                                        @foreach ($oldPayments as $old)
+                                            <p>
+                                                <strong>{{ ucfirst($old->mode_of_payment ?? 'Manual') }}</strong>
+                                                —
+                                                {{ $old->transaction_date ? \Carbon\Carbon::parse($old->transaction_date)->format('d M Y') : 'N/A' }}
+                                            </p>
+                                            <p>
+                                                Membership Fee: <strong>INR {{ number_format($old->membership_fee, 2) }}</strong>
+                                                @if ($old->summit_fee > 0) | Summit Fee: <strong>INR
+                                                {{ number_format($old->summit_fee, 2) }}</strong> @endif
+                                                @if ($old->donation_paid > 0) | Donation: <strong>INR
+                                                {{ number_format($old->donation_paid, 2) }}</strong> @endif
+                                                @if ($old->accommodation_paid > 0) | Accommodation: <strong>INR
+                                                {{ number_format($old->accommodation_paid, 2) }}</strong> @endif
+                                            </p>
+                                            @if ($old->order_id)
+                                                <p style="font-size: 13px; color: #64748b;">
+                                                    Order ID: {{ $old->order_id }} | Tracking ID: {{ $old->tracking_id ?? 'N/A' }}
+                                                </p>
+                                            @endif
+                                        @endforeach
+                                        <p style="margin-top: 12px; padding-top: 12px; border-top: 1px solid #c6e5d1;">
+                                            <strong>Total Paid (Legacy): INR
+                                                {{ number_format($oldPayments->sum(fn($p) => $p->membership_fee + $p->summit_fee + $p->donation_paid + $p->accommodation_paid), 2) }}</strong>
+                                        </p>
+                                    </div>
+                                @endif
+
+                                {{-- New Platform Payments Table --}}
+                                @if ($user->payments->isNotEmpty())
+                                    <div class="table-responsive">
+                                        <table class="pgi-table">
+                                            <thead>
                                                 <tr>
-                                                    <td class="fw-semibold">{{ $user->membership_id ?? 'PCAAS' . $user->id }}</td>
-                                                    <td>{{ \Carbon\Carbon::parse($payment->created_at)->format('d M Y') }}</td>
-                                                    <td>
-                                                        @if ($payment->type == 'donation')
-                                                            <span class="pgi-pill pill-donation">Donation</span>
-                                                        @elseif ($payment->type == 'accompanying')
-                                                            <span class="pgi-pill pill-accomp">Accompanying person</span>
-                                                        @else
-                                                            <span class="pgi-pill pill-member">Membership fee</span>
-                                                        @endif
-                                                    </td>
-                                                    <td class="amount">INR {{ number_format($payment->amount, 2) }}</td>
-                                                    <td>
-                                                        @if ($payment->status == 'pending')
-                                                            <span class="pgi-pill pill-warn">Under verification</span>
-                                                        @elseif($payment->status == 'success')
-                                                            <span class="pgi-pill pill-yes">Verified</span>
-                                                        @else
-                                                            <span class="pgi-pill pill-no">{{ ucfirst($payment->status) }}</span>
-                                                        @endif
-                                                    </td>
-                                                    <td>
-                                                        @if ($payment->status == 'success')
-                                                            <a href="{{ route('alumni.receipt.download', $payment->id) }}" class="btn-pgi" style="padding: 4px 10px; font-size: 12px;" target="_blank">
-                                                                <i class="feather-download"></i> Receipt
-                                                            </a>
-                                                        @endif
-                                                    </td>
+                                                    <th>Receipt ID</th>
+                                                    <th>Date</th>
+                                                    <th>Type</th>
+                                                    <th>Amount</th>
+                                                    <th>Status</th>
+                                                    <th>Action</th>
                                                 </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
-                                </div>
+                                            </thead>
+                                            <tbody>
+                                                @foreach ($user->payments->sortByDesc('created_at') as $payment)
+                                                    <tr>
+                                                        <td class="fw-semibold">{{ $user->membership_id ?? 'PCAAS' . $user->id }}</td>
+                                                        <td>{{ \Carbon\Carbon::parse($payment->created_at)->format('d M Y') }}</td>
+                                                        <td>
+                                                            @if ($payment->type == 'donation')
+                                                                <span class="pgi-pill pill-donation">Donation</span>
+                                                            @elseif ($payment->type == 'accompanying')
+                                                                <span class="pgi-pill pill-accomp">Accompanying person</span>
+                                                            @else
+                                                                <span class="pgi-pill pill-member">Membership fee</span>
+                                                            @endif
+                                                        </td>
+                                                        <td class="amount">INR {{ number_format($payment->amount, 2) }}</td>
+                                                        <td>
+                                                            @if ($payment->status == 'pending')
+                                                                <span class="pgi-pill pill-warn">Under verification</span>
+                                                            @elseif($payment->status == 'success')
+                                                                <span class="pgi-pill pill-yes">Verified</span>
+                                                            @else
+                                                                <span class="pgi-pill pill-no">{{ ucfirst($payment->status) }}</span>
+                                                            @endif
+                                                        </td>
+                                                        <td>
+                                                            @if ($payment->status == 'success')
+                                                                <a href="{{ route('alumni-payments.receipt.download', $payment->id) }}"
+                                                                    class="btn-pgi" style="padding: 4px 10px; font-size: 12px;"
+                                                                    target="_blank">
+                                                                    <i class="feather-download"></i> Receipt
+                                                                </a>
+                                                            @endif
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                @endif
                             @endif
                         </div>
                     </div>
 
-                    <!-- Donation -->
-                    <div class="pgi-card">
-                        <div class="pgi-card-head"><h6>Support the PGI Alumni Society</h6></div>
-                        <div class="pgi-card-body">
-                            <p class="text-muted mb-3">Choose an amount to contribute to the well-being of the alumni community.</p>
-                            <form action="{{ route('alumni.donate') }}" method="POST">
-                                @csrf
-                                <div class="donate-grid">
-                                    @foreach ([1000, 2000, 3000, 4000, 5000] as $amt)
-                                        <label class="donate-tile">
-                                            <input type="radio" name="donation_amount" value="{{ $amt }}"
-                                                id="donate{{ $amt }}" {{ $loop->first ? 'required' : '' }}>
-                                            <span><small>INR</small>{{ number_format($amt) }}</span>
-                                        </label>
-                                    @endforeach
-                                </div>
-                                <button type="submit" class="btn-pgi">
-                                    <i class="feather-heart"></i> Donate
-                                </button>
-                            </form>
+                    {{-- Donation Section — Show for senior citizens even if they have old payment --}}
+                    @if (!$hasOldPayment || $user->is_senior_citizen)
+                        <div class="pgi-card" id="donation-section">
+                            <div class="pgi-card-head">
+                                <h6>Support the PGI Alumni Society</h6>
+                            </div>
+                            <div class="pgi-card-body">
+                                @if ($user->is_senior_citizen && $hasOldPayment)
+                                    <div class="alert"
+                                        style="background: #f0f4ff; border-left: 4px solid #667eea; padding: 12px 16px; margin-bottom: 16px; border-radius: 8px;">
+                                        <i class="feather-info" style="color: #667eea; margin-right: 8px;"></i>
+                                        <strong style="color: #667eea;">Optional Contribution</strong>
+                                        <p style="margin: 4px 0 0; color: #555; font-size: 14px;">Your membership is already active.
+                                            Any contribution you make will support PGI Alumni Society initiatives and the Poor
+                                            Patients Fund.</p>
+                                    </div>
+                                @else
+                                    <p class="text-muted mb-3">Choose an amount to contribute to the well-being of the alumni
+                                        community.</p>
+                                @endif
+
+                                <form action="{{ route('alumni.donate') }}" method="POST">
+                                    @csrf
+                                    <div class="donate-grid">
+                                        @foreach ([1000, 2000, 3000, 4000, 5000] as $amt)
+                                            <label class="donate-tile">
+                                                <input type="radio" name="donation_amount" value="{{ $amt }}" id="donate{{ $amt }}"
+                                                    {{ $loop->first ? 'required' : '' }}>
+                                                <span><small>INR</small>{{ number_format($amt) }}</span>
+                                            </label>
+                                        @endforeach
+                                    </div>
+                                    <button type="submit" class="btn-pgi">
+                                        <i class="feather-heart"></i>
+                                        {{ $user->is_senior_citizen && $hasOldPayment ? 'Contribute Now' : 'Donate' }}
+                                    </button>
+                                </form>
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
                 </div>
             </div>
@@ -480,11 +1121,13 @@
                         <div class="q-block">
                             <label class="form-label fw-bold">Does the accompanying person belong to PGI?</label><br>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="belongs_to_pgi" id="belongsYes" value="1" onchange="togglePGIFields()">
+                                <input class="form-check-input" type="radio" name="belongs_to_pgi" id="belongsYes" value="1"
+                                    onchange="togglePGIFields()">
                                 <label class="form-check-label" for="belongsYes">Yes</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="belongs_to_pgi" id="belongsNo" value="0" onchange="togglePGIFields()">
+                                <input class="form-check-input" type="radio" name="belongs_to_pgi" id="belongsNo" value="0"
+                                    onchange="togglePGIFields()">
                                 <label class="form-check-label" for="belongsNo">No</label>
                             </div>
                         </div>
@@ -493,11 +1136,13 @@
                         <div id="hasMembershipSection" class="q-block" style="display: none;">
                             <label class="form-label fw-bold">Does the accompanying person have a membership?</label><br>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="has_membership" id="hasMembershipYes" value="1" onchange="toggleMembershipFields()">
+                                <input class="form-check-input" type="radio" name="has_membership" id="hasMembershipYes"
+                                    value="1" onchange="toggleMembershipFields()">
                                 <label class="form-check-label" for="hasMembershipYes">Yes</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="has_membership" id="hasMembershipNo" value="0" onchange="toggleMembershipFields()">
+                                <input class="form-check-input" type="radio" name="has_membership" id="hasMembershipNo"
+                                    value="0" onchange="toggleMembershipFields()">
                                 <label class="form-check-label" for="hasMembershipNo">No</label>
                             </div>
                         </div>
@@ -506,11 +1151,13 @@
                         <div id="requiresMembershipSection" class="q-block" style="display: none;">
                             <label class="form-label fw-bold">Does the accompanying person require a membership?</label><br>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="requires_membership" id="requiresYes" value="1" onchange="toggleRequiresFields()">
+                                <input class="form-check-input" type="radio" name="requires_membership" id="requiresYes"
+                                    value="1" onchange="toggleRequiresFields()">
                                 <label class="form-check-label" for="requiresYes">Yes</label>
                             </div>
                             <div class="form-check form-check-inline">
-                                <input class="form-check-input" type="radio" name="requires_membership" id="requiresNo" value="0" onchange="toggleRequiresFields()">
+                                <input class="form-check-input" type="radio" name="requires_membership" id="requiresNo"
+                                    value="0" onchange="toggleRequiresFields()">
                                 <label class="form-check-label" for="requiresNo">No</label>
                             </div>
                         </div>
@@ -521,25 +1168,23 @@
                             <div class="row g-3">
                                 <div class="col-md-4">
                                     <label class="form-label small">Member ID</label>
-                                    <input type="text" name="member_id" id="memberIdInput" class="form-control" placeholder="PCAAS1300">
+                                    <input type="text" name="member_id" id="memberIdInput" class="form-control"
+                                        placeholder="PCAAS1300">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label small">or Email</label>
-                                    <input type="email" name="lookup_email" class="form-control" placeholder="email@example.com">
+                                    <input type="email" name="lookup_email" class="form-control"
+                                        placeholder="email@example.com">
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label small">Contact number *</label>
                                     <div class="input-group">
                                         <span class="input-group-text">🇮🇳 +91</span>
-                                        <input type="tel" name="lookup_contact" class="form-control" placeholder="9876543210">
+                                        <input type="tel" name="lookup_contact" class="form-control"
+                                            placeholder="9876543210">
                                     </div>
                                 </div>
                             </div>
-                            {{-- <div class="mt-3 text-end">
-                                <button type="button" class="btn-pgi" onclick="checkMemberDetails()">
-                                    <i class="feather-search"></i> Check member
-                                </button>
-                            </div> --}}
                             <div id="memberLookupResult" class="mt-2"></div>
                         </div>
 

@@ -99,7 +99,6 @@
         .pgi-modal .modal-body h4 { font-family: 'Fraunces', serif; font-size: 24px; }
         .pgi-modal .btn-light { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 9px 20px; font-weight: 600; font-size: 15px; }
 
-
         /* Phone input (intl-tel-input) */
         .pgi-reg .iti { display: block; width: 100%; }
         .pgi-reg .iti .fc { padding-right: 14px; }
@@ -144,11 +143,6 @@
         <div class="container">
             <div class="shell">
 
-                {{-- <div class="reg-intro">
-                    <h4>Alumni Registration Form</h4>
-                    <p>Fill in your details below. Fields marked <span style="color:#b3261e">*</span> are required.</p>
-                </div> --}}
-
                 <div class="invite">
                     <div class="ico"><i class="feather-info"></i></div>
                     <div>
@@ -174,7 +168,8 @@
                 <form id="alumni-registration-form" method="POST" action="{{ route('alumni.register.store') }}"
                     class="alumni-registration-form" enctype="multipart/form-data">
                     @csrf
-
+                    <input type="hidden" name="is_senior_citizen" value="{{ request('senior') ? '1' : '0' }}">
+                   
                     <!-- 1. Personal -->
                     <div class="sec">
                         <div class="sec-head">
@@ -266,27 +261,29 @@
                         <div class="sec-body">
                             <div class="row g-4">
                                 <div class="col-md-6">
-                                    <label class="fl">Degree completed <span class="req">*</span></label>
-                                    <div class="rbt-modern-select bg-transparent height-45">
-                                        <select class="w-100" name="degree_completed" required>
-                                            <option value="">Select degree *</option>
-                                            @foreach (config('alumni_options.degrees') as $d)
-                                                <option value="{{ $d }}" {{ old('degree_completed') == $d ? 'selected' : '' }}>{{ $d }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
+    <label class="fl">Degree completed <span class="req">*</span></label>
+    <div class="rbt-modern-select bg-transparent height-45">
+        <select class="w-100" name="degree_completed" required>
+            <option value="">Select degree *</option>
+            {{-- ✅ Use $degrees variable instead of config() --}}
+            @foreach ($degrees as $d)
+                <option value="{{ $d }}" {{ old('degree_completed') == $d ? 'selected' : '' }}>{{ $d }}</option>
+            @endforeach
+        </select>
+    </div>
+</div>
                                 <div class="col-md-6">
-                                    <label class="fl">Department at PGIMER <span class="req">*</span></label>
-                                    <div class="rbt-modern-select bg-transparent height-45">
-                                        <select class="w-100 selectpicker" name="department" data-live-search="true" required>
-                                            <option value="">Select department you were related to at PGIMER *</option>
-                                            @foreach (config('alumni_options.departments') as $dept)
-                                                <option value="{{ $dept }}" {{ old('department') == $dept ? 'selected' : '' }}>{{ $dept }}</option>
-                                            @endforeach
-                                        </select>
-                                    </div>
-                                </div>
+    <label class="fl">Department at PGIMER <span class="req">*</span></label>
+    <div class="rbt-modern-select bg-transparent height-45">
+        <select class="w-100 selectpicker" name="department" data-live-search="true" required>
+            <option value="">Select department you were related to at PGIMER *</option>
+            {{-- ✅ Use $departments variable (Same list for both) --}}
+            @foreach ($departments as $dept)
+                <option value="{{ $dept }}" {{ old('department') == $dept ? 'selected' : '' }}>{{ $dept }}</option>
+            @endforeach
+        </select>
+    </div>
+</div>
                                 <div class="col-md-6">
                                     <label class="fl">Residence country <span class="req">*</span></label>
                                     <div class="rbt-modern-select bg-transparent height-45 w-100">

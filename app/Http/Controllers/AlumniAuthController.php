@@ -41,28 +41,37 @@ class AlumniAuthController extends Controller
     }
 
 
-     public function profile()
-    {
-        $user = Auth::guard('alumni')->user();
-        
-        if (!$user) {
-            return redirect()->route('alumni-login')->with('error', 'Please login first.');
-        }
-
-        $accompanyingRate = AccompanyingPersonRate::where('status', true)->first();
-        
-        // ✅ It is necessary to load all relationships here.
-        $user->load([
-            'profile', 
-            'documents', 
-            'payments', 
-            'registrationType', 
-            'accompanyingPersons'
-        ]);
-
-      // ✅ Ensure that the view name is correct (it is 'alumni-profile' according to your code)
-        return view('frontend.pages.alumni-profile', compact('user', 'accompanyingRate'));
+public function profile()
+{
+    $user = Auth::guard('alumni')->user();
+    
+    if (!$user) {
+        return redirect()->route('alumni-login')->with('error', 'Please login first.');
     }
+
+    $accompanyingRate = AccompanyingPersonRate::where('status', true)->first();
+    
+    $user->load([
+        'profile', 
+        'documents', 
+        'payments', 
+        'registrationType', 
+        'accompanyingPersons'
+    ]);
+
+    // ✅ Senior citizen ki purani CSV payment check karein
+    $hasOldPayment = false;
+    $oldPayments = collect();
+    
+    if ($user->is_senior_citizen && $user->senior_citizen_alumni_id) {
+        $oldPayments = \App\Models\SeniorCitizenPayment::where('senior_citizen_alumni_id', $user->senior_citizen_alumni_id)
+            ->where('status', 'Success')
+            ->get();
+        $hasOldPayment = $oldPayments->isNotEmpty();
+    }
+
+    return view('frontend.pages.alumni-profile', compact('user', 'accompanyingRate', 'hasOldPayment', 'oldPayments'));
+}
         public function logout(Request $request)
     {
         // ✅ Sirf 'alumni' guard ko logout karein
@@ -177,52 +186,75 @@ class AlumniAuthController extends Controller
 
         return back()->with('success', 'Accompanying person removed successfully!');
     }
-    public function checkAlumniMember(Request $request)
-    {
-        $user = Auth::guard('alumni')->user();
+public function checkAlumniMember(Request $request)
+{
+    $user = Auth::guard('alumni')->user();
 
-        if (!$user) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Please login first to check alumni details.'
-            ], 401);
-        }
-
-        $membershipId = strtoupper(trim($request->input('membership_id')));
-
-        if (empty($membershipId)) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Membership ID is required.'
-            ], 400);
-        }
-
-        // Check if user is trying to add themselves
-        if ($user->membership_id && $membershipId === strtoupper(trim($user->membership_id))) {
-            return response()->json([
-                'success' => false,
-                'message' => 'You cannot add yourself as an accompanying person.'
-            ], 403);
-        }
-
-        // Search in database
-        $alumni = AlumniRegistration::where('membership_id', $membershipId)->first();
-
-        if ($alumni) {
-            $fullName = trim("{$alumni->title} {$alumni->firstname} {$alumni->middlename} {$alumni->lastname}");
-
-            return response()->json([
-                'success' => true,
-                'name' => $fullName,
-                'message' => 'Alumni found!'
-            ], 200);
-        }
-
+    if (!$user) {
         return response()->json([
             'success' => false,
-            'message' => 'Alumni not found with this Membership ID.'
-        ], 404);
+            'message' => 'Please login first to check alumni details.'
+        ], 401);
     }
+
+    $membershipId = strtoupper(trim($request->input('membership_id')));
+
+    if (empty($membershipId)) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Membership ID is required.'
+        ], 400);
+    }
+
+    // Check if user is trying to add themselves
+    if ($user->membership_id && $membershipId === strtoupper(trim($user->membership_id))) {
+        return response()->json([
+            'success' => false,
+            'message' => 'You cannot add yourself as an accompanying person.'
+        ], 403);
+    }
+
+    // ✅ Step 1: New platform me search karein
+    $alumni = AlumniRegistration::where('membership_id', $membershipId)->first();
+
+    if ($alumni) {
+        // ✅ FIX: Use concatenation instead of interpolation for ?? operator
+        $title = $alumni->profile->title ?? '';
+        $first = $alumni->profile->firstname ?? '';
+        $middle = $alumni->profile->middlename ?? '';
+        $last = $alumni->profile->lastname ?? '';
+        $fullName = trim("$title $first $middle $last");
+
+        return response()->json([
+            'success' => true,
+            'name' => $fullName,
+            'message' => 'Alumni found on new platform!'
+        ], 200);
+    }
+
+    // ✅ Step 2: Purani CSV (senior_citizen_alumni) me search karein
+    $oldMember = \App\Models\SeniorCitizenAlumni::where('old_member_id', $membershipId)->first();
+
+    if ($oldMember) {
+        $fullName = trim(
+            ($oldMember->title ?? '') . ' ' .
+            ($oldMember->first_name ?? '') . ' ' .
+            ($oldMember->middle_name ?? '') . ' ' .
+            ($oldMember->last_name ?? '')
+        );
+
+        return response()->json([
+            'success' => true,
+            'name' => $fullName,
+            'message' => 'Alumni found in legacy records!'
+        ], 200);
+    }
+
+    return response()->json([
+        'success' => false,
+        'message' => 'Alumni not found with this Membership ID.'
+    ], 404);
+}
     public function paymentPage()
     {
         $user = Auth::guard('alumni')->user();

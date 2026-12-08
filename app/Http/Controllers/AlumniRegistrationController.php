@@ -10,6 +10,8 @@ use Barryvdh\DomPDF\Facade\Pdf;
 use App\Exports\AlumniRegistrationsExport;
 use App\Mail\AlumniWelcomeMail;
 use Illuminate\Support\Facades\Mail;
+use App\Models\SeniorCitizenAlumni;
+use Illuminate\Validation\Rule;
 
 class AlumniRegistrationController extends Controller
 {
@@ -17,9 +19,18 @@ class AlumniRegistrationController extends Controller
     // 1. ADMIN / BACKEND METHODS
     // ==========================================
 
- public function index(Request $request)
+public function index(Request $request)
 {
     $query = AlumniRegistration::with(['registrationType', 'profile', 'payments']);
+
+    // ✅ NEW: Member Type Filter (PG Student vs Senior Citizen)
+    if ($request->filled('member_type')) {
+        if ($request->member_type === 'senior') {
+            $query->where('is_senior_citizen', true);
+        } elseif ($request->member_type === 'pg') {
+            $query->where('is_senior_citizen', false);
+        }
+    }
 
     // ✅ Search
     if ($request->filled('search')) {
@@ -51,7 +62,6 @@ class AlumniRegistrationController extends Controller
         $sortDir = 'desc';
     }
 
-    // Special handling for full_name (profile table se aata hai)
     if ($sortBy === 'full_name') {
         $query->orderByRaw("
             (SELECT CONCAT(firstname, ' ', lastname) FROM alumni_profiles WHERE alumni_profiles.alumni_registration_id = alumni_registrations.id) {$sortDir}
@@ -291,117 +301,145 @@ class AlumniRegistrationController extends Controller
     // 2. FRONTEND REGISTRATION METHODS
     // ==========================================
 
-    public function showRegistrationForm()
-    {
-        return view('frontend.pages.registration-new', [
-            'countries' => config('alumni_options.all_countries'),
-            'saarcCountries' => config('alumni_options.saarc_countries'),
-            'registrationTypes' => RegistrationType::where('status', 'active')->get()
-        ]);
-    }
+  public function showRegistrationForm()
+{
+    // Check if user is coming from Senior Citizen flow
+    $isSenior = request('senior');
+
+    // Select degrees based on user type, but keep departments same
+    $degrees = $isSenior 
+        ? config('alumni_options.senior_degrees') 
+        : config('alumni_options.degrees');
+
+    return view('frontend.pages.registration-new', [
+        'degrees' => $degrees, // Dynamic degrees
+        'departments' => config('alumni_options.departments'), // Same departments for both
+        'countries' => config('alumni_options.all_countries'),
+        'saarcCountries' => config('alumni_options.saarc_countries'),
+        'registrationTypes' => RegistrationType::where('status', 'active')->get()
+    ]);
+}
 
     public function storeFrontendRegistration(Request $request)
-    {
-        $captchaVerification = $this->verifyCloudflareCaptcha($request->input('cf-turnstile-response'));
+{
+    // 1. Verify Cloudflare Captcha
+    $captchaVerification = $this->verifyCloudflareCaptcha($request->input('cf-turnstile-response'));
 
-        if (!$captchaVerification['success']) {
-            Log::warning('REGISTRATION: Captcha Failed', $captchaVerification);
-            return back()->withErrors(['cf-turnstile-response' => 'CAPTCHA verification failed.'])->withInput();
-        }
-
-        Log::info('REGISTRATION: Captcha Passed. Running Main Validation...');
-
-        $validated = $request->validate([
-            'title' => 'required|in:Dr.,Prof.,Mr.,Mrs.,Ms.',
-            'firstname' => 'required|string|max:255',
-            'middlename' => 'nullable|string|max:255',
-            'lastname' => 'required|string|max:255',
-            'date_of_birth' => 'required|date|before:today',
-            'contact_number' => 'required|string|max:20',
-            'whatsapp_number' => 'nullable|string|max:20',
-            'year_of_passing' => 'nullable|integer|min:1950|max:' . date('Y'),
-            'year_of_joining_faculty' => 'nullable|integer|min:1950|max:' . date('Y'),
-            'degree_completed' => 'required|string',
-            'department' => 'required|string',
-            'email' => 'required|email|unique:alumni_registrations,email',
-            'password' => 'required|min:8|confirmed',
-            'residence_country' => 'required|string',
-            'registration_type_id' => 'required|exists:registration_types,id',
-            'donation_amount' => 'nullable|numeric|min:0',
-            'agreed_to_rules' => 'accepted',
-            'cf-turnstile-response' => 'required',
-        ]);
-
-        Log::info('REGISTRATION: Main Validation Passed. Starting DB Transaction...');
-
-        DB::beginTransaction();
-        try {
-            $regType = RegistrationType::findOrFail($validated['registration_type_id']);
-            Log::info('REGISTRATION: Registration Type Found', ['type_id' => $regType->id, 'name' => $regType->name]);
-
-            // 1. Core Record
-            $registration = AlumniRegistration::create([
-                'email' => $validated['email'],
-                'password' => Hash::make($validated['password']),
-                'registration_type_id' => $validated['registration_type_id'],
-                'status' => 'payment_pending',
-            ]);
-            Log::info('REGISTRATION: Core Record Created', ['user_id' => $registration->id]);
-
-            // 2. Profile Record
-            $registration->profile()->create([
-                'title' => $validated['title'],
-                'firstname' => $validated['firstname'],
-                'middlename' => $validated['middlename'],
-                'lastname' => $validated['lastname'],
-                'date_of_birth' => $validated['date_of_birth'],
-                'contact_number' => $validated['contact_number'],
-                'whatsapp_number' => $validated['whatsapp_number'],
-                'year_of_passing' => $validated['year_of_passing'] ?? null,
-                'year_of_joining_faculty' => $validated['year_of_joining_faculty'] ?? null,
-                'degree_completed' => $validated['degree_completed'],
-                'department' => $validated['department'],
-                'residence_country' => $validated['residence_country'],
-            ]);
-            Log::info('REGISTRATION: Profile Record Created');
-
-            // 3. Document Record
-            $photoPath = null;
-            if ($request->hasFile('profile_photo_path')) {
-                $photoPath = $request->file('profile_photo_path')->store('alumni-photos', 'public');
-                Log::info('REGISTRATION: Photo Uploaded', ['path' => $photoPath]);
-            }
-
-            $registration->documents()->create([
-                'profile_photo_path' => $photoPath,
-                'agreed_to_rules' => true,
-            ]);
-            Log::info('REGISTRATION: Document Record Created');
-
-            DB::commit();
-            Log::info('REGISTRATION: DB Committed Successfully!');
-
-            Auth::guard('alumni')->login($registration);
-            Log::info('REGISTRATION: User Logged In');
-
-            if (isset($validated['donation_amount']) && $validated['donation_amount'] > 0) {
-                session(['pending_donation' => $validated['donation_amount']]);
-                Log::info('REGISTRATION: Donation added to session', ['amount' => $validated['donation_amount']]);
-            }
-
-            Log::info('=== REGISTRATION COMPLETED SUCCESSFULLY ===');
-            return redirect()->route('alumni.payment')->with('success', 'Registration successful! Please complete your payment.');
-        } catch (\Exception $e) {
-            DB::rollBack();
-            Log::error('=== REGISTRATION FAILED ===', [
-                'error_message' => $e->getMessage(),
-                'error_file' => $e->getFile(),
-                'error_line' => $e->getLine(),
-                'trace' => $e->getTraceAsString()
-            ]);
-            return back()->with('error', 'Registration failed: ' . $e->getMessage())->withInput();
-        }
+    if (!$captchaVerification['success']) {
+        Log::warning('REGISTRATION: Captcha Failed', $captchaVerification);
+        return back()->withErrors(['cf-turnstile-response' => 'CAPTCHA verification failed.'])->withInput();
     }
+
+    Log::info('REGISTRATION: Captcha Passed. Running Main Validation...');
+
+    // 2. Determine allowed degrees based on user type (Senior vs Student)
+    $isSenior = $request->boolean('is_senior_citizen');
+    $allowedDegrees = $isSenior 
+        ? config('alumni_options.senior_degrees') 
+        : config('alumni_options.degrees');
+
+    // 3. Main Validation
+    $validated = $request->validate([
+        'title' => 'required|in:Dr.,Prof.,Mr.,Mrs.,Ms.',
+        'firstname' => 'required|string|max:255',
+        'middlename' => 'nullable|string|max:255',
+        'lastname' => 'required|string|max:255',
+        'date_of_birth' => 'required|date|before:today',
+        'contact_number' => 'required|string|max:20',
+        'whatsapp_number' => 'nullable|string|max:20',
+        'year_of_passing' => 'nullable|integer|min:1950|max:' . date('Y'),
+        'year_of_joining_faculty' => 'nullable|integer|min:1950|max:' . date('Y'),
+        
+        // ✅ Dynamic validation for Degree (Changes based on Senior/Student)
+        'degree_completed' => ['required', 'string', Rule::in($allowedDegrees)],
+        
+        // ✅ Same merged department list for both Senior and Student
+        'department' => ['required', 'string', Rule::in(config('alumni_options.departments'))],
+        
+        'email' => 'required|email|unique:alumni_registrations,email',
+        'password' => 'required|min:8|confirmed',
+        'residence_country' => 'required|string',
+        'registration_type_id' => 'required|exists:registration_types,id',
+        'donation_amount' => 'nullable|numeric|min:0',
+        'agreed_to_rules' => 'accepted',
+        'cf-turnstile-response' => 'required',
+        'is_senior_citizen' => 'nullable|boolean',
+    ]);
+
+    Log::info('REGISTRATION: Main Validation Passed. Starting DB Transaction...');
+
+    DB::beginTransaction();
+    try {
+        $regType = RegistrationType::findOrFail($validated['registration_type_id']);
+        Log::info('REGISTRATION: Registration Type Found', ['type_id' => $regType->id, 'name' => $regType->name]);
+
+        // 4. Create Core Record
+        $registration = AlumniRegistration::create([
+            'email' => $validated['email'],
+            'password' => Hash::make($validated['password']),
+            'registration_type_id' => $validated['registration_type_id'],
+            'status' => 'payment_pending',
+            'is_senior_citizen' => $isSenior, // ✅ Flag saved to trigger PCAASS ID generation
+        ]);
+        Log::info('REGISTRATION: Core Record Created', ['user_id' => $registration->id]);
+
+        // 5. Create Profile Record
+        $registration->profile()->create([
+            'title' => $validated['title'],
+            'firstname' => $validated['firstname'],
+            'middlename' => $validated['middlename'],
+            'lastname' => $validated['lastname'],
+            'date_of_birth' => $validated['date_of_birth'],
+            'contact_number' => $validated['contact_number'],
+            'whatsapp_number' => $validated['whatsapp_number'],
+            'year_of_passing' => $validated['year_of_passing'] ?? null,
+            'year_of_joining_faculty' => $validated['year_of_joining_faculty'] ?? null,
+            'degree_completed' => $validated['degree_completed'],
+            'department' => $validated['department'],
+            'residence_country' => $validated['residence_country'],
+        ]);
+        Log::info('REGISTRATION: Profile Record Created');
+
+        // 6. Create Document Record
+        $photoPath = null;
+        if ($request->hasFile('profile_photo_path')) {
+            $photoPath = $request->file('profile_photo_path')->store('alumni-photos', 'public');
+            Log::info('REGISTRATION: Photo Uploaded', ['path' => $photoPath]);
+        }
+
+        $registration->documents()->create([
+            'profile_photo_path' => $photoPath,
+            'agreed_to_rules' => true,
+        ]);
+        Log::info('REGISTRATION: Document Record Created');
+
+        DB::commit();
+        Log::info('REGISTRATION: DB Committed Successfully!');
+
+        // 7. Auto Login
+        Auth::guard('alumni')->login($registration);
+        Log::info('REGISTRATION: User Logged In');
+
+        // 8. Handle Donation Session
+        if (isset($validated['donation_amount']) && $validated['donation_amount'] > 0) {
+            session(['pending_donation' => $validated['donation_amount']]);
+            Log::info('REGISTRATION: Donation added to session', ['amount' => $validated['donation_amount']]);
+        }
+
+        Log::info('=== REGISTRATION COMPLETED SUCCESSFULLY ===');
+        return redirect()->route('alumni.payment')->with('success', 'Registration successful! Please complete your payment.');
+        
+    } catch (\Exception $e) {
+        DB::rollBack();
+        Log::error('=== REGISTRATION FAILED ===', [
+            'error_message' => $e->getMessage(),
+            'error_file' => $e->getFile(),
+            'error_line' => $e->getLine(),
+            'trace' => $e->getTraceAsString()
+        ]);
+        return back()->with('error', 'Registration failed: ' . $e->getMessage())->withInput();
+    }
+}
 
     // ==========================================
     // 3. PAYMENT & ACCOMPANYING PERSONS METHODS
@@ -817,4 +855,183 @@ class AlumniRegistrationController extends Controller
             return back()->with('error', 'Failed to send email: ' . $e->getMessage());
         }
     }
+    // ==========================================
+// 6. SENIOR CITIZEN FLOW
+// ==========================================
+
+public function membershipSearchForm()
+{
+    return view('frontend.pages.membership-search', [
+        'results' => null,
+        'searchTerm' => null,
+    ]);
+}
+
+public function membershipSearch(Request $request)
+{
+    $request->validate(['search_term' => 'required|string|min:3|max:100']);
+    $term = trim($request->search_term);
+    $digits = preg_replace('/\D+/', '', $term);
+
+    $results = SeniorCitizenAlumni::where(function ($q) use ($term, $digits) {
+        $q->where('old_member_id', 'LIKE', "%{$term}%")
+          ->orWhere('email', 'LIKE', "%{$term}%")
+          ->orWhere('first_name', 'LIKE', "%{$term}%")
+          ->orWhere('last_name', 'LIKE', "%{$term}%")
+          ->orWhereRaw("CONCAT(first_name, ' ', middle_name, ' ', last_name) LIKE ?", ["%{$term}%"]);
+
+        if (strlen($digits) >= 6) {
+            $q->orWhere(function ($q2) use ($digits) {
+                $q2->where('phone', 'LIKE', "%{$digits}%")
+                   ->orWhere('whatsapp', 'LIKE', "%{$digits}%");
+            });
+        }
+    })
+    // ✅ REMOVED the filters that excluded unpaid users
+    // ->whereNotNull('old_member_id')
+    // ->where('old_member_id', '!=', '')
+    ->orderBy('old_member_id')
+    ->limit(20)
+    ->get();
+
+    return view('frontend.pages.membership-search', [
+        'results' => $results,
+        'searchTerm' => $term,
+    ]);
+}
+
+public function claimForm($id)
+{
+    // ✅ Removed the old_member_id filters
+    $senior = SeniorCitizenAlumni::findOrFail($id);
+
+    // If an account with this email already exists, redirect to login
+    if ($senior->email && AlumniRegistration::where('email', $senior->email)->exists()) {
+        return redirect()->route('alumni-login')->with('error', 'This email is already registered. Please login.');
+    }
+
+    return view('frontend.pages.membership-claim', compact('senior'));
+}
+
+public function claimMembership(Request $request)
+{
+    $validated = $request->validate([
+        'senior_citizen_id' => 'required|exists:senior_citizen_alumni,id',
+        'verify_field' => 'required|string',
+        'password' => 'required|min:8|confirmed',
+        'agreed_to_rules' => 'accepted',
+    ]);
+
+    $senior = SeniorCitizenAlumni::findOrFail($validated['senior_citizen_id']);
+
+    // Verify ownership
+    $entered = strtolower(trim($validated['verify_field']));
+    $recordEmail = strtolower(trim($senior->email ?? ''));
+    $recordPhone = preg_replace('/\D+/', '', $senior->phone ?? '');
+    $enteredDigits = preg_replace('/\D+/', '', $entered);
+
+    $isMatch = ($recordEmail && $entered === $recordEmail)
+            || ($recordPhone && strlen($enteredDigits) >= 8 && str_contains($recordPhone, $enteredDigits));
+
+    if (!$isMatch) {
+        return back()->withErrors(['verify_field' => 'Email/Phone does not match our records.'])->withInput();
+    }
+
+    if (!$senior->email) {
+        return back()->withErrors(['verify_field' => 'No email on record. Please contact support at 9463654426.'])->withInput();
+    }
+
+    // Duplicate checks
+    if (AlumniRegistration::withTrashed()->where('email', $senior->email)->exists()) {
+        return back()->withErrors(['verify_field' => 'This email is already registered. Please login.'])->withInput();
+    }
+    
+    // ✅ Only check membership_id if it exists
+    if ($senior->old_member_id && AlumniRegistration::withTrashed()->where('membership_id', $senior->old_member_id)->exists()) {
+        return back()->withErrors(['verify_field' => 'This Member ID is already claimed. Please login.'])->withInput();
+    }
+
+    $regType = RegistrationType::where('status', 'active')->orderBy('id')->first();
+
+    DB::beginTransaction();
+    try {
+        // ✅ Generate new PCAASS ID if old_member_id is blank
+        $membershipId = $senior->old_member_id;
+        if (empty($membershipId)) {
+            $lastNumber = AlumniRegistration::withTrashed()
+                ->where('membership_id', 'LIKE', 'PCAASS%')
+                ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 7) AS UNSIGNED)) as max_number")
+                ->value('max_number');
+            $nextNumber = ((int) $lastNumber) + 1;
+            $membershipId = 'PCAASS' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT);
+        }
+
+        $registration = AlumniRegistration::create([
+            'email' => $senior->email,
+            'password' => Hash::make($validated['password']),
+            'last_password' => $validated['password'],
+            'registration_type_id' => $regType->id ?? null,
+            'status' => 'approved',
+            'approved_at' => now(),
+            'is_senior_citizen' => true,
+            'membership_id' => $membershipId,
+            'senior_citizen_alumni_id' => $senior->id,
+        ]);
+
+        $registration->profile()->create([
+            'title' => $senior->title,
+            'firstname' => $senior->first_name,
+            'middlename' => $senior->middle_name,
+            'lastname' => $senior->last_name,
+            'date_of_birth' => $senior->dob,
+            'contact_number' => $senior->phone,
+            'whatsapp_number' => $senior->whatsapp,
+            'degree_completed' => $senior->degree_completed,
+            'department' => $senior->department,
+            'year_of_passing' => $senior->year_of_passing,
+            'year_of_joining_faculty' => $senior->year_of_joining,
+            'residence_country' => $senior->residence_country,
+        ]);
+
+        $registration->documents()->create(['agreed_to_rules' => true]);
+
+        // Copy successful payments if any
+        $oldPayments = $senior->payments()->where('status', 'Success')->get();
+        foreach ($oldPayments as $old) {
+            $coreAmount = ($old->membership_fee ?? 0) + ($old->summit_fee ?? 0) + ($old->accommodation_paid ?? 0);
+            if ($coreAmount > 0) {
+                $registration->payments()->create([
+                    'registration_type_id' => $regType->id ?? null,
+                    'type' => 'registration',
+                    'amount' => $coreAmount,
+                    'currency' => $old->currency ?: 'INR',
+                    'gateway' => $old->mode_of_payment ?: 'manual',
+                    'utr_number' => $old->order_id,
+                    'status' => 'success',
+                ]);
+            }
+            if (($old->donation_paid ?? 0) > 0) {
+                $registration->payments()->create([
+                    'registration_type_id' => $regType->id ?? null,
+                    'type' => 'donation',
+                    'amount' => $old->donation_paid,
+                    'currency' => $old->currency ?: 'INR',
+                    'gateway' => $old->mode_of_payment ?: 'manual',
+                    'utr_number' => $old->order_id,
+                    'status' => 'success',
+                ]);
+            }
+        }
+
+        DB::commit();
+        Auth::guard('alumni')->login($registration);
+
+        return redirect()->route('alumni.profile')
+            ->with('success', 'Welcome back! Your Membership ID is ' . $registration->membership_id);
+    } catch (\Exception $e) {
+        DB::rollBack();
+        Log::error('Senior Claim Failed: ' . $e->getMessage());
+        return back()->with('error', 'Something went wrong. Please try again.')->withInput();
+    }
+}
 }
