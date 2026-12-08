@@ -248,7 +248,7 @@ Route::get('/find-member', [AlumniRegistrationController::class, 'membershipSear
     ->name('alumni.membership');
 
 // ✅ Search submit (POST)
-Route::post('/find-member/search', [AlumniRegistrationController::class, 'membershipSearch'])
+Route::match(['get', 'post'], '/find-member/search', [AlumniRegistrationController::class, 'membershipSearch'])
     ->name('alumni.membership.search');
 
 // ✅ Claim form page (GET with ID)

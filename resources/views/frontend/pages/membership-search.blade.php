@@ -171,7 +171,7 @@
 
                 @if ($results !== null)
                     @if ($results->count())
-                        <h5 style="font-weight:700; margin-bottom:14px;">{{ $results->count() }} record(s) found — click "Claim" on
+                        <h5 style="font-weight:700; margin-bottom:14px;">{{ $results->count() }} record(s) found — click  on
                             yours:</h5>
                         @foreach ($results as $r)
                             <div class="member-row">
@@ -182,7 +182,7 @@
                                     <div class="meta">{{ $r->department }} {{ $r->email ? ' • ' . $r->email : '' }}
                                         {{ $r->phone ? ' • ' . $r->phone : '' }}</div>
                                 </div>
-                                <a href="{{ route('alumni.membership.claim.form', $r->id) }}" class="btn-claim">Claim Membership</a>
+                                <a href="{{ route('alumni.membership.claim.form', $r->id) }}" class="btn-claim">Complete Registration</a>
                             </div>
                         @endforeach
                         <p class="empty-note">Can't find your record?

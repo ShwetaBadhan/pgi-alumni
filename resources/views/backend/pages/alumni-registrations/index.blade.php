@@ -219,9 +219,87 @@
                 </span>
             </td>
             <td>{{ $reg->created_at->format('d M Y') }}</td>
-            <td>
-                {{-- ... existing action dropdown ... --}}
-            </td>
+           <td>
+    <div class="btn-group dropstart">
+        <button type="button" class="text-secondary-light text-xl"
+            data-bs-toggle="dropdown" aria-expanded="false">
+            <iconify-icon icon="tabler:dots-vertical"></iconify-icon>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end border p-12">
+            <li>
+                <a class="dropdown-item rounded text-secondary-light bg-hover-neutral-200 text-hover-neutral-900 d-flex align-items-center gap-2 py-6"
+                    href="{{ route('alumni-registrations.show', $reg->id) }}">
+                    <i class="ri-eye-line"></i> View
+                </a>
+            </li>
+
+            @if ($reg->status === 'approved')
+                <li>
+                    @if ($reg->welcome_email_sent_at)
+                        <span class="dropdown-item rounded text-success d-flex align-items-center gap-2 py-6">
+                            <i class="ri-mail-check-line"></i> Email Sent
+                            <small class="text-muted">({{ $reg->welcome_email_sent_at->format('d M, h:i A') }})</small>
+                        </span>
+                    @else
+                        <button type="button"
+                            class="dropdown-item rounded text-primary bg-hover-primary bg-opacity-10 text-hover-primary d-flex align-items-center gap-2 py-6 w-100 border-0 bg-transparent"
+                            onclick="confirmSendEmail({{ $reg->id }}, '{{ $reg->full_name }}', '{{ $reg->email }}')">
+                            <i class="ri-mail-send-line"></i> Send Welcome Email
+                        </button>
+                        <form id="sendEmailForm{{ $reg->id }}"
+                            action="{{ route('alumni-registrations.send-welcome-email', $reg->id) }}"
+                            method="POST" style="display: none;">
+                            @csrf
+                        </form>
+                    @endif
+                </li>
+            @endif
+
+            <li>
+                <a class="dropdown-item rounded text-secondary-light bg-hover-neutral-200 text-hover-neutral-900 d-flex align-items-center gap-2 py-6"
+                    href="{{ route('alumni-registrations.edit', $reg->id) }}">
+                    <i class="ri-edit-2-line"></i> Edit
+                </a>
+            </li>
+
+            <li>
+                <button class="dropdown-item rounded text-danger bg-hover-danger bg-opacity-10 text-hover-danger d-flex align-items-center gap-2 py-6"
+                    type="button" data-bs-toggle="modal"
+                    data-bs-target="#deleteModal{{ $reg->id }}">
+                    <i class="ri-delete-bin-6-line"></i> Delete
+                </button>
+            </li>
+        </ul>
+    </div>
+</td>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="deleteModal{{ $reg->id }}" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+        <div class="modal-content">
+            <div class="modal-body text-center position-relative z-1">
+                <img src="{{ asset('assets/img/bg/delete-modal-bg-01.png') }}" alt=""
+                    class="img-fluid position-absolute top-0 start-0 z-n1">
+                <img src="{{ asset('assets/img/bg/delete-modal-bg-02.png') }}" alt=""
+                    class="img-fluid position-absolute bottom-0 end-0 z-n1">
+                <div class="mb-3">
+                    <span class="avatar avatar-lg bg-danger text-white"><i class="ti ti-trash fs-24"></i></span>
+                </div>
+                <h5 class="fw-bold mb-1">Delete Confirmation</h5>
+                <p class="mb-3">Are you sure you want to delete <strong>{{ $reg->full_name }}</strong>?</p>
+                <form action="{{ route('alumni-registrations.destroy', $reg->id) }}" method="POST">
+                    @csrf
+                    @method('DELETE')
+                    <div class="d-flex justify-content-center gap-2">
+                        <button type="button" class="btn btn-light position-relative z-1"
+                            data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-danger position-relative z-1">Yes, Delete</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
         </tr>
     @empty
         <tr>

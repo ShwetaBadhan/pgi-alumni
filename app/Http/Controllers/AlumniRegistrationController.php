@@ -861,6 +861,7 @@ public function index(Request $request)
 
 public function membershipSearchForm()
 {
+
     return view('frontend.pages.membership-search', [
         'results' => null,
         'searchTerm' => null,
@@ -869,6 +870,13 @@ public function membershipSearchForm()
 
 public function membershipSearch(Request $request)
 {
+    // ✅ GET request (page refresh) par empty search page return karo
+    if ($request->isMethod('get') && !$request->filled('search_term')) {
+        return view('frontend.pages.membership-search', [
+            'results' => null,
+            'searchTerm' => null,
+        ]);
+    }
     $request->validate(['search_term' => 'required|string|min:3|max:100']);
     $term = trim($request->search_term);
     $digits = preg_replace('/\D+/', '', $term);
