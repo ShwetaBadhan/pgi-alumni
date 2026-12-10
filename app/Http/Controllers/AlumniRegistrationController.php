@@ -172,7 +172,7 @@ public function index(Request $request)
         ]);
     }
 
-    public function update(Request $request, AlumniRegistration $alumniRegistration)
+       public function update(Request $request, AlumniRegistration $alumniRegistration)
     {
         // ✅ Strict validation for ALL required form fields to ensure errors are caught and displayed
         $validated = $request->validate([
@@ -191,8 +191,8 @@ public function index(Request $request)
             'department' => 'required|string',
             'year_of_passing' => 'nullable|integer',
             'residence_country' => 'required|string',
-            'payment_transaction_date' => 'required|date',
-            'payment_transaction_id' => 'required|string|max:50',
+            'payment_transaction_date' => 'nullable|date', // ✅ Changed from 'required' to 'nullable'
+            'payment_transaction_id' => 'nullable|string|max:50', // ✅ Changed to 'nullable' to match
         ]);
 
         DB::beginTransaction();
@@ -201,9 +201,16 @@ public function index(Request $request)
                 'email' => $validated['email'],
                 'registration_type_id' => $validated['registration_type_id'],
                 'status' => $validated['status'],
-                'payment_transaction_date' => $validated['payment_transaction_date'],
-                'payment_transaction_id' => $validated['payment_transaction_id'],
             ];
+
+            // ✅ Safely add transaction details ONLY if they are provided
+            if (isset($validated['payment_transaction_date'])) {
+                $updateData['payment_transaction_date'] = $validated['payment_transaction_date'];
+            }
+            
+            if (isset($validated['payment_transaction_id'])) {
+                $updateData['payment_transaction_id'] = $validated['payment_transaction_id'];
+            }
 
             if (!empty($validated['password'])) {
                 $updateData['password']      = Hash::make($validated['password']);
@@ -237,7 +244,7 @@ public function index(Request $request)
                 );
             }
 
-            // ✅ Handle Documentary Proof Update (Added this as it was missing)
+            // ✅ Handle Documentary Proof Update
             if ($request->hasFile('documentary_proof')) {
                 if ($alumniRegistration->documents && $alumniRegistration->documents->documentary_proof) {
                     Storage::disk('public')->delete($alumniRegistration->documents->documentary_proof);

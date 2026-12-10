@@ -195,7 +195,7 @@
 
                            <!-- Transaction Date -->
 <div class="col-md-6 mt-3">
-    <label class="form-label small fw-medium">Transaction Date <span class="text-danger">*</span></label>
+    <label class="form-label small fw-medium">Transaction Date </label>
     <input type="date" class="form-control" name="payment_transaction_date" 
         value="{{ 
             old('payment_transaction_date', 
@@ -212,7 +212,7 @@
             )->format('Y-m-d') 
             : '' 
         }}" 
-        required>
+        >
 </div>
 
 <!-- Transaction ID -->
