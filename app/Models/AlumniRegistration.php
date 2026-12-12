@@ -64,14 +64,14 @@ class AlumniRegistration extends Authenticatable
         }
 
         if ($model->is_senior_citizen) {
-            // ✅ NEW SENIOR CITIZEN → PCASR
+            // ✅ NEW SENIOR CITIZEN → PCASF
             $lastNumber = static::withTrashed()
-                ->where('membership_id', 'LIKE', 'PCASR%')
+                ->where('membership_id', 'LIKE', 'PCASF%')
                 ->selectRaw("MAX(CAST(SUBSTRING(membership_id, 6) AS UNSIGNED)) as max_number")
                 ->value('max_number');
 
             $nextNumber = ((int) $lastNumber) + 1;
-            $model->membership_id = 'PCASR' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT); // e.g., PCASR0001
+            $model->membership_id = 'PCASF' . str_pad($nextNumber, 4, '0', STR_PAD_LEFT); // e.g., PCASF0001
             
         } else {
             // ✅ STUDENT → PCAPG
