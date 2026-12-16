@@ -335,23 +335,30 @@ class AlumniRegistrationController extends Controller
     // ==========================================
 
     public function showRegistrationForm()
-    {
-        // Check if user is coming from Senior Citizen flow
-        $isSenior = request('senior');
+{
+    // Check if user is coming from Senior Citizen flow
+    $isSenior = request('senior');
 
-        // Select degrees based on user type, but keep departments same
-        $degrees = $isSenior
-            ? config('alumni_options.senior_degrees')
-            : config('alumni_options.degrees');
+    // Select degrees based on user type, but keep departments same
+    $degrees = $isSenior
+        ? config('alumni_options.senior_degrees')
+        : config('alumni_options.degrees');
 
-        return view('frontend.pages.registration-new', [
-            'degrees' => $degrees, // Dynamic degrees
-            'departments' => config('alumni_options.departments'), // Same departments for both
-            'countries' => config('alumni_options.all_countries'),
-            'saarcCountries' => config('alumni_options.saarc_countries'),
-            'registrationTypes' => RegistrationType::where('status', 'active')->get()
-        ]);
-    }
+    // ✅ Sirf standalone "Membership" type fetch karo — Summit/Meet/+ wale exclude karo
+    $registrationTypes = RegistrationType::where('status', 'active')
+        ->where('name', 'NOT LIKE', '%Summit%')
+        ->where('name', 'NOT LIKE', '%Meet%')
+        ->where('name', 'NOT LIKE', '%+%')
+        ->get();
+
+    return view('frontend.pages.registration-new', [
+        'degrees' => $degrees,
+        'departments' => config('alumni_options.departments'),
+        'countries' => config('alumni_options.all_countries'),
+        'saarcCountries' => config('alumni_options.saarc_countries'),
+        'registrationTypes' => $registrationTypes, // ✅ Filtered list
+    ]);
+}
 
     public function storeFrontendRegistration(Request $request)
     {
