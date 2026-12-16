@@ -104,7 +104,7 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
         ];
     }
 
-    /**
+       /**
      * @param mixed $registration
      * @return array
      */
@@ -133,7 +133,7 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
 
         return [
             $this->rowNumber++,
-            $registration->created_at ? $registration->created_at->format('d-m-Y H:i:s') : '',
+            optional($registration->created_at)->format('d-m-Y H:i:s') ?? '',
             $registration->membership_id ?? 'N/A',
             $fullName,
             $profile->date_of_birth ?? '',
@@ -151,7 +151,10 @@ class AlumniRegistrationsExport implements FromCollection, WithHeadings, WithMap
             $regType->day_registration ?? 'N/A',
             ucfirst(str_replace('_', ' ', $registration->status)),
             $lastPayment ? ucfirst(str_replace('_', ' ', $lastPayment->gateway)) : 'N/A',
-            $registration->payment_transaction_date ?? ($lastPayment ? $lastPayment->created_at->format('d-m-Y H:i:s') : ''),
+            
+            // ✅ FIXED: Safe null check for lastPayment->created_at
+            $registration->payment_transaction_date ?? (optional($lastPayment?->created_at)->format('d-m-Y H:i:s') ?? ''),
+            
             $registration->payment_transaction_id ?? 'N/A',
             $lastPayment ? ($lastPayment->utr_number ?? 'N/A') : 'N/A',
             $lastPayment ? ($lastPayment->utr_number ?? 'N/A') : 'N/A',
