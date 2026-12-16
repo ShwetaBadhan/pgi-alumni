@@ -21,6 +21,7 @@ class AlumniRegistration extends Authenticatable
         'membership_id',
         'comment',
         'is_senior_citizen',
+        'amount_paid',
     ];
 
     protected $hidden = [

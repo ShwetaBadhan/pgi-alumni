@@ -170,21 +170,44 @@
                                 </div>
                             </div>
 
-                            <input type="hidden" name="amount_paid" id="amount_paid" value="{{ old('amount_paid', $alumniRegistration->registrationType->amount ?? 0) }}">
+                           @php
+    // User ka actual payment amount (registration type payment, warna pehla payment)
+    $regPayment = $alumniRegistration->payments->firstWhere('type', 'registration')
+                 ?? $alumniRegistration->payments->first();
+    $currentAmount = $regPayment ? $regPayment->amount : ($alumniRegistration->registrationType->amount ?? 0);
+@endphp
 
-                            <div class="col-md-12">
+{{-- ✅ Editable Amount Field (NOT required) --}}
+<div class="col-md-6 mt-3">
+    <label class="form-label small fw-medium">Amount to be Paid (INR)</label>
+    <input type="number" class="form-control" name="amount_paid" id="amount_paid_editable" 
+    value="{{ $errors->any() ? old('amount_paid', $currentAmount) : $currentAmount }}" 
+    min="0" step="0.01">
+    <small class="text-muted">
+        Current payment record: 
+        @if($regPayment)
+            INR {{ number_format($regPayment->amount, 2) }} ({{ $regPayment->type }}, {{ $regPayment->status }})
+        @else
+            No payment yet — will create on save.
+        @endif
+    </small>
+</div>
+
+                            {{-- ✅ Documentary Proof (column name fix: documentary_proof_path) --}}
+                            <div class="col-md-6 mt-3">
                                 <label class="form-label small fw-medium">Update Documentary Proof</label>
                                 <input type="file" class="form-control" name="documentary_proof" accept=".pdf,.jpg,.jpeg,.png">
                                 <small class="text-muted">Accepted formats: PDF, JPG, PNG (Max 2MB)</small>
-                                @if($alumniRegistration->documents && $alumniRegistration->documents->documentary_proof)
+                                @if($alumniRegistration->documents && $alumniRegistration->documents->documentary_proof_path)
                                     <div class="mt-2">
-                                        <a href="{{ asset('storage/' . $alumniRegistration->documents->documentary_proof) }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                        <a href="{{ asset('storage/' . $alumniRegistration->documents->documentary_proof_path) }}" target="_blank" class="btn btn-sm btn-outline-primary">
                                             <i class="ri-eye-line"></i> View Current Document
                                         </a>
                                     </div>
                                 @endif
                             </div>
 
+                            {{-- ✅ Registration Charge Display --}}
                             <div class="col-md-12 mt-3">
                                 <div class="alert alert-info bg-info text-white border-0 py-3 px-4 mb-0" style="background-color: #2ba5b5 !important;">
                                     <h5 class="mb-0 fw-bold">
@@ -193,42 +216,42 @@
                                 </div>
                             </div>
 
-                           <!-- Transaction Date -->
-<div class="col-md-6 mt-3">
-    <label class="form-label small fw-medium">Transaction Date </label>
-    <input type="date" class="form-control" name="payment_transaction_date" 
-        value="{{ 
-            old('payment_transaction_date', 
-                $alumniRegistration->payments->where('status', 'success')->first()->payment_date ?? 
-                $alumniRegistration->payments->first()->payment_date ?? 
-                ''
-            ) 
-            ? \Carbon\Carbon::parse(
-                old('payment_transaction_date', 
-                    $alumniRegistration->payments->where('status', 'success')->first()->payment_date ?? 
-                    $alumniRegistration->payments->first()->payment_date ?? 
-                    ''
-                )
-            )->format('Y-m-d') 
-            : '' 
-        }}" 
-        >
-</div>
+                            {{-- Transaction Date --}}
+                            <div class="col-md-6 mt-3">
+                                <label class="form-label small fw-medium">Transaction Date</label>
+                                <input type="date" class="form-control" name="payment_transaction_date" 
+                                    value="{{ 
+                                        old('payment_transaction_date', 
+                                            $alumniRegistration->payments->where('status', 'success')->first()->payment_date ?? 
+                                            $alumniRegistration->payments->first()->payment_date ?? 
+                                            ''
+                                        ) 
+                                        ? \Carbon\Carbon::parse(
+                                            old('payment_transaction_date', 
+                                                $alumniRegistration->payments->where('status', 'success')->first()->payment_date ?? 
+                                                $alumniRegistration->payments->first()->payment_date ?? 
+                                                ''
+                                            )
+                                        )->format('Y-m-d') 
+                                        : '' 
+                                    }}">
+                            </div>
 
-<!-- Transaction ID -->
-<div class="col-md-6 mt-3">
-    <label class="form-label small fw-medium">Transaction ID <span class="text-danger">*</span></label>
-    <input type="text" class="form-control" name="payment_transaction_id" 
-        value="{{ 
-            old('payment_transaction_id', 
-                $alumniRegistration->payments->where('status', 'success')->first()->utr_number ?? 
-                $alumniRegistration->payments->first()->utr_number ?? 
-                ''
-            ) 
-        }}" 
-        placeholder="e.g., UTR123456789" required>
-</div>
+                            {{-- Transaction ID --}}
+                            <div class="col-md-6 mt-3">
+                                <label class="form-label small fw-medium">Transaction ID</label>
+                                <input type="text" class="form-control" name="payment_transaction_id" 
+                                    value="{{ 
+                                        old('payment_transaction_id', 
+                                            $alumniRegistration->payments->where('status', 'success')->first()->utr_number ?? 
+                                            $alumniRegistration->payments->first()->utr_number ?? 
+                                            ''
+                                        ) 
+                                    }}" 
+                                    placeholder="e.g., UTR123456789">
+                            </div>
 
+                            {{-- Status --}}
                             <div class="col-md-6 mt-3">
                                 <label class="form-label small fw-medium">Status <span class="text-danger">*</span></label>
                                 <select name="status" class="form-select" required>
@@ -241,6 +264,7 @@
                                 </select>
                             </div>
 
+                            {{-- Admin Comment --}}
                             <div class="col-md-12 mt-3">
                                 <label class="form-label small fw-medium">Admin Comment / Notes (Optional)</label>
                                 <textarea class="form-control" name="comment" rows="2">{{ old('comment', $alumniRegistration->comment) }}</textarea>
@@ -260,17 +284,20 @@
 
 @push('scripts')
 <script>
-    function updateAmount() {
+    function updateAmount(isInitial = false) {
         const selectedRadio = document.querySelector('input[name="registration_type_id"]:checked');
-        const amountInput = document.getElementById('amount_paid');
+        const amountInput = document.getElementById('amount_paid_editable');
         const chargeDisplay = document.getElementById('chargeDisplay');
 
         if (selectedRadio) {
             const amount = selectedRadio.getAttribute('data-amount');
-            amountInput.value = amount;
             chargeDisplay.textContent = `INR ${parseFloat(amount).toLocaleString('en-IN')}`;
-        } else {
-            amountInput.value = '';
+
+            if (!isInitial && !amountInput.dataset.manualOverride) {
+                amountInput.value = amount;
+            }
+        } else if (!isInitial) {
+            amountInput.value = '0';
             chargeDisplay.textContent = 'INR 0';
         }
     }
@@ -304,8 +331,17 @@
         }
     }
 
+    // ✅ SIRF EK DOMContentLoaded — ye purane duplicate ko replace karta hai
     document.addEventListener('DOMContentLoaded', function() {
-        updateAmount();
+        const amountInput = document.getElementById('amount_paid_editable');
+        if (amountInput) {
+            amountInput.addEventListener('input', function() {
+                this.dataset.manualOverride = 'true';
+            });
+        }
+
+        updateAmount(true); // initial load pe amount field overwrite NAHI hoga
+
         const checkbox = document.getElementById('saarcFilter');
         if (checkbox && checkbox.checked) { toggleSaarcCountries(); }
     });

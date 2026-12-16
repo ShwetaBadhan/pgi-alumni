@@ -30,4 +30,8 @@ class Payment extends Model
         
         return $this->belongsTo(AlumniRegistration::class, 'registration_id'); 
     }
+    public function registrationType()
+{
+    return $this->belongsTo(RegistrationType::class, 'registration_type_id');
+}
 }

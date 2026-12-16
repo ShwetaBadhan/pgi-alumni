@@ -180,7 +180,60 @@
                 </div>
             </div>
         </div>
-
+<!-- Documentary Proof Card -->
+@php
+    $doc       = $alumniRegistration->documents;
+    $proofPath = $doc->documentary_proof_path ?? null;
+    $proofExt  = $proofPath ? strtolower(pathinfo($proofPath, PATHINFO_EXTENSION)) : null;
+    $isImage   = in_array($proofExt, ['jpg', 'jpeg', 'png', 'webp']);
+@endphp
+<div class="card mt-24">
+    <div class="card-header border-bottom py-12 px-20 d-flex justify-content-between align-items-center">
+        <h5 class="mb-0 fw-semibold">
+            <i class="ri-file-shield-2-line me-2"></i>Documentary Proof
+        </h5>
+        @if ($proofPath)
+            <a href="{{ asset('storage/' . $proofPath) }}" target="_blank" class="btn btn-sm btn-primary">
+                <i class="ri-external-link-line"></i> Open Full
+            </a>
+        @endif
+    </div>
+    <div class="card-body p-20">
+        @if ($proofPath)
+            <div class="d-flex align-items-start gap-3 flex-wrap">
+                @if ($isImage)
+                    <img src="{{ asset('storage/' . $proofPath) }}" alt="Documentary Proof"
+                        class="rounded border shadow-sm"
+                        style="max-height: 180px; max-width: 100%; object-fit: contain;">
+                @else
+                    <div class="d-flex align-items-center justify-content-center rounded border bg-light"
+                        style="width: 140px; height: 180px;">
+                        <div class="text-center">
+                            <i class="ri-file-pdf-2-line text-danger" style="font-size: 48px;"></i>
+                            <p class="small text-muted mb-0 mt-1">PDF Document</p>
+                        </div>
+                    </div>
+                @endif
+                <div>
+                    
+                    <span class="badge bg-success bg-opacity-10 text-success">
+                        <i class="ri-check-line me-1"></i>Uploaded
+                    </span>
+                    @if ($doc->created_at)
+                        <p class="small text-muted mt-2 mb-0">
+                            Uploaded on {{ $doc->created_at->format('d M Y') }}
+                        </p>
+                    @endif
+                </div>
+            </div>
+        @else
+            <div class="d-flex align-items-center gap-2 text-muted">
+                <i class="ri-file-forbid-line"></i>
+                <span>No documentary proof uploaded yet.</span>
+            </div>
+        @endif
+    </div>
+</div>
       
         <!-- Payment Data Card -->
     @php

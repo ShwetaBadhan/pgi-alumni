@@ -1,354 +1,475 @@
+<!DOCTYPE html>
+<html>
 
-@extends('backend.layouts.master')
+<head>
+    <meta charset="utf-8">
+    <title>Payment Receipt - PCAAS{{ $payment->id }}</title>
 
-@section('content')
+    <style>
+        @page {
+            size: A4;
+            margin: 14mm;
+        }
 
-<style>
-    .receipt-preview {
-        padding: 30px;
-        background: #f5f5f5;
-    }
+        * {
+            box-sizing: border-box;
+        }
 
-    .receipt {
-        max-width: 850px;
-        margin: auto;
-        background: #fff;
-        padding: 30px;
-        border: 1px solid #ddd;
-        color: #111;
-        font-family: Arial, sans-serif;
-    }
-
-    .receipt-header {
-        width: 100%;
-        border-collapse: collapse;
-        margin-bottom: 20px;
-    }
-
-    .receipt-header td {
-        vertical-align: middle;
-    }
-
-    .receipt-header img {
-        max-width: 85px;
-        height: auto;
-    }
-
-    .receipt-title {
-        text-align: center;
-    }
-
-    .receipt-title h2 {
-        font-size: 27px;
-        font-weight: 500;
-        margin: 0 0 8px;
-        line-height: 1.2;
-    }
-
-    .receipt-title .event-name {
-        font-size: 14px;
-        font-weight: bold;
-        line-height: 1.5;
-        margin: 0;
-    }
-
-    .receipt-title .cme-text {
-        font-size: 13px;
-        font-weight: bold;
-        margin: 6px 0 0;
-    }
-
-    .receipt-info,
-    .receipt-items {
-        width: 100%;
-        border-collapse: collapse;
-    }
-
-    .receipt-info {
-        margin-bottom: 0;
-    }
-
-    .receipt-info td {
-        border: 1px solid #ccc;
-        padding: 10px;
-        vertical-align: top;
-        font-size: 14px;
-        line-height: 1.6;
-    }
-
-    .receipt-info strong {
-        font-weight: 700;
-    }
-
-    .receipt-items {
-        margin-top: 0;
-        margin-bottom: 0;
-    }
-
-    .receipt-items th,
-    .receipt-items td {
-        border: 1px solid #ccc;
-        padding: 10px 8px;
-        font-size: 14px;
-        vertical-align: top;
-    }
-
-    .receipt-items th {
-        font-weight: 500;
-        text-align: left;
-        background: #fafafa;
-    }
-
-    .receipt-items .text-right {
-        text-align: right;
-    }
-
-    .receipt-items .total-row td {
-        font-weight: bold;
-        font-size: 15px;
-    }
-
-    .amount-words {
-        border: 1px solid #ccc;
-        border-top: 0;
-        padding: 12px;
-        min-height: 130px;
-        font-size: 14px;
-    }
-
-    .amount-words strong {
-        display: block;
-        margin-bottom: 8px;
-    }
-
-    .signature-box {
-        border: 1px solid #ccc;
-        border-top: 0;
-        padding: 12px;
-        min-height: 130px;
-        text-align: right;
-    }
-
-    .signature-box img {
-        width: 85px;
-        height: auto;
-        display: block;
-        margin: 0 0 8px auto;
-    }
-
-    .signature-box .signature-label {
-        border-top: 1px solid #ccc;
-        padding-top: 8px;
-        display: inline-block;
-        min-width: 180px;
-        text-align: center;
-        font-size: 14px;
-    }
-
-    @media print {
-        .receipt-preview {
-            padding: 0;
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            color: #000;
             background: #fff;
+            margin: 0;
+            padding: 20px;
         }
 
         .receipt {
-            border: none;
-            box-shadow: none;
-            max-width: 100%;
-            padding: 15px;
+            max-width: 800px;
+            margin: 0 auto;
+            border: 1px solid #000;
+            padding: 25px;
         }
-    }
 
-    @media(max-width: 767px) {
-        .receipt-preview {
+        /* Header */
+        .header {
+            width: 100%;
+            text-align: center;
+            padding-bottom: 15px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #000;
+        }
+
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .header-table td {
+            vertical-align: middle;
+        }
+
+        .header-table img {
+            width: 75px;
+            height: auto;
+        }
+
+        .header h1 {
+            margin: 0 0 5px;
+            font-size: 24px;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        .header .event-name {
+            font-size: 13px;
+            font-weight: bold;
+            margin: 0;
+            line-height: 1.4;
+        }
+
+        .header .cme-text {
+            font-size: 12px;
+            font-weight: bold;
+            margin: 5px 0 0;
+        }
+
+        /* Details */
+        .details {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 18px;
+        }
+
+        .details td {
+            width: 50%;
+            vertical-align: top;
             padding: 10px;
+            border: 1px solid #ccc;
+            font-size: 13px;
         }
 
-        .receipt {
-            padding: 15px;
-            overflow-x: auto;
+        .details .block {
+            margin-bottom: 14px;
         }
 
-        .receipt-title h2 {
-            font-size: 19px;
+        .details .block:last-child {
+            margin-bottom: 0;
         }
 
-        .receipt-title .event-name {
+        .details strong {
+            font-weight: 700;
+        }
+
+        .details table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .details table td {
+            border: none;
+            padding: 2px 3px 8px;
+            vertical-align: top;
+            width: 50%;
+        }
+
+        .tag {
+            display: block;
             font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #555;
+            margin-bottom: 2px;
         }
 
-        .receipt-header img {
-            max-width: 55px;
+        /* Items */
+        .items {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 0;
         }
-    }
-    .amount-signature-table {
-    width: 100%;
-    border-collapse: collapse;
-    table-layout: fixed;
-}
 
-.amount-signature-table td {
-    width: 50%;
-    padding: 0;
-    vertical-align: top;
-}
+        .items th,
+        .items td {
+            border: 1px solid #ccc;
+            padding: 9px 8px;
+            text-align: left;
+            font-size: 13px;
+        }
 
-.amount-words,
-.signature-box {
-    height: 180px;
-    min-height: 180px;
-    box-sizing: border-box;
-    border: 1px solid #ccc;
-    padding: 12px;
-}
+        .items th {
+            background: #f5f5f5;
+            font-size: 12px;
+            font-weight: 500;
+        }
 
-.signature-box {
-    text-align: right;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    align-items: flex-end;
-}
+        .items .num {
+            text-align: right;
+            white-space: nowrap;
+        }
 
-.signature-box img {
-    width: 85px;
-    height: auto;
-    margin-bottom: 8px;
-}
+        .items .total td {
+            font-weight: 700;
+            font-size: 14px;
+        }
 
-.signature-box .signature-label {
-    border-top: 1px solid #ccc;
-    padding-top: 8px;
-    width: 180px;
+        /* Amount and Signature */
+        .amount-signature-table {
+            width: 100%;
+            border-collapse: collapse;
+            table-layout: fixed;
+        }
+
+        .amount-signature-table td {
+            width: 50%;
+            padding: 0;
+            vertical-align: top;
+        }
+
+        .amount-words,
+        .signature-box {
+            height: 155px;
+            border: 1px solid #ccc;
+            padding: 12px;
+        }
+
+        .amount-words strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .signature-box {
+            text-align: right;
+        }
+
+        .signature-inner {
+            width: 100%;
+            height: 100%;
+            border-collapse: collapse;
+        }
+
+        .signature-inner td {
+            text-align: right;
+            vertical-align: bottom;
+        }
+
+        .signature-box img {
+            width: 80px;
+            height: auto;
+            display: block;
+            margin: 0 0 8px auto;
+        }
+
+        .signature-label {
+            display: inline-block;
+            width: 180px;
+            border-top: 1px solid #ccc;
+            padding-top: 6px;
+            text-align: center;
+            font-size: 13px;
+        }
+
+        .note {
+            margin-top: 22px;
+            font-size: 11px;
+            color: #555;
+            text-align: center;
+            border-top: 1px dashed #ccc;
+            padding-top: 10px;
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .toolbar {
+                display: none;
+            }
+
+            .receipt {
+                border: 1px solid #000;
+            }
+        }
+        .toolbar {
     text-align: center;
-    font-size: 14px;
+    margin-bottom: 20px;
 }
-</style>
 
-<div class="dashboard-main-body">
+.download-btn {
+    display: inline-block;
+    background: #17365d;
+    color: #fff;
+    padding: 10px 22px;
+    text-decoration: none;
+    border-radius: 5px;
+    font-size: 14px;
+    border: none;
+    cursor: pointer;
+}
 
-    <!-- Page Header -->
-    <div class="breadcrumb d-flex flex-wrap align-items-center justify-content-between gap-3 mb-24">
-        <div>
-            <h6 class="fw-semibold mb-0">Receipt Preview</h6>
-            <p class="text-neutral-600 mt-4 mb-0">
-                Payment Receipt for {{ $alumni->profile->firstname ?? 'Alumni' }}
-            </p>
+@media print {
+    .toolbar {
+        display: none !important;
+    }
+}
+    </style>
+</head>
+
+<body>
+
+    @php
+        $amountWords = null;
+
+        if (class_exists('NumberFormatter')) {
+            $fmt = new NumberFormatter('en_IN', NumberFormatter::SPELLOUT);
+
+            $rupees = (int) floor($payment->amount);
+            $paise = (int) round(($payment->amount - $rupees) * 100);
+
+            $amountWords = ucfirst($fmt->format($rupees)) . ' rupees';
+
+            if ($paise > 0) {
+                $amountWords .= ' and ' . $fmt->format($paise) . ' paise';
+            }
+        }
+
+        $conferenceName = '2nd PGI Global Alumni Medical Conclave, Reunion & Scientific Assembly';
+
+        $paymentMode = $payment->mode ?? 'Online';
+
+        $paymentVia = $payment->payment_via
+            ?? $payment->payment_method
+            ?? 'Unified Payments';
+
+        $referenceNumber = $payment->utr_number ?? 'N/A';
+
+        $category = $userCategory ?? 'N/A';
+
+    @endphp
+<div class="toolbar">
+    <button class="download-btn" onclick="window.print()">
+        Download Receipt
+    </button>
+</div>
+    <div class="receipt">
+
+        <!-- HEADER WITH LOGOS -->
+        <div class="header">
+
+            <table class="header-table">
+                <tr>
+
+                    <td style="width:15%; text-align:left;">
+                        <img src="{{ url('images/top1.png') }}" alt="PGI Alumni">
+                    </td>
+
+                    <td style="width:70%;">
+
+                        <h1>PAYMENT RECEIPT</h1>
+
+                        <p class="event-name">
+                            {{ $conferenceName }}
+                        </p>
+
+                        <p class="cme-text">
+                            12 CME Credit Hours Accredited by PMC
+                        </p>
+
+                    </td>
+
+                    <td style="width:15%; text-align:right;">
+                        <img src="{{ url('images/top2.png') }}" alt="PGI Conclave">
+                    </td>
+
+                </tr>
+            </table>
+
         </div>
 
-        <div class="d-flex gap-2">
-            <a href="{{ route('alumni-registrations.show', $alumni->id) }}"
-                class="btn btn-light">
-                <i class="ri-arrow-left-line"></i> Back
-            </a>
 
-            <a href="{{ route('alumni-payments.receipt.download', $payment->id) }}"
-                class="btn btn-primary">
-                <i class="ri-download-line"></i> Download PDF
-            </a>
-        </div>
-    </div>
+        <!-- ASSOCIATION AND RECEIPT DETAILS -->
+        <table class="details">
 
-    <!-- Receipt -->
-    <div class="card">
-        <div class="card-body p-0">
+            <tr>
 
-            <div class="receipt-preview">
+                <!-- Association Details -->
+                <td>
 
-                <div class="receipt">
+                    <div class="block">
 
-                    <!-- Receipt Header -->
-                    <table class="receipt-header">
+                        <strong>PGI CHANDIGARH ALUMNI ASSOCIATION (PCAAS)</strong>
+                        <br>
+
+                        Madhya Marg, Sector 12,
+                        <br>
+
+                        Chandigarh, 160012
+
+                        <br><br>
+
+                        <strong>PAN:</strong> AAHAP4593R
+
+                    </div>
+
+                </td>
+
+
+                <!-- Payment Information -->
+                <td>
+
+                    <table>
+
                         <tr>
-                            <td style="width:15%; text-align:left;">
-                                <img src="{{ url('images/top1.png') }}" alt="PGI Alumni">
+
+                            <td>
+                                <strong>Receipt Number</strong>
+                                <br>
+                                PCAAS{{ $payment->id }}
                             </td>
 
-                            <td style="width:70%;" class="receipt-title">
-
-                                <h2>PROVISIONAL RECEIPT</h2>
-
-                                <p class="event-name">
-                                    2nd PGI Global Alumni Medical Conclave
-                                    <br>
-                                    Reunion & Scientific Assembly
-                                </p>
-
-                                <p class="cme-text">
-                                    12 CME Credit Hours Accredited by PMC
-                                </p>
-
+                            <td>
+                                <strong>Date of Transaction</strong>
+                                <br>
+                                {{ $payment->created_at->setTimezone('Asia/Kolkata')->format('d M Y') }}
                             </td>
 
-                            <td style="width:15%; text-align:right;">
-                                <img src="{{ url('images/top2.png') }}" alt="PGI Conclave">
-                            </td>
                         </tr>
+
+                        <tr>
+
+                            <td>
+                                <strong>Mode of Payment</strong>
+                                <br>
+                                {{ ucfirst($paymentMode) }}
+                            </td>
+
+                            <td>
+                                <strong>Payment via</strong>
+                                <br>
+                                {{ $paymentVia }}
+                            </td>
+
+                        </tr>
+
+                        <tr>
+
+                            <td colspan="2">
+                                <strong>CCAvenue Ref. #</strong>
+                                <br>
+                                {{ $referenceNumber }}
+                            </td>
+
+                        </tr>
+
                     </table>
 
-                    <!-- Association & Receipt Information -->
-                    <table class="receipt-info">
+                </td>
+
+            </tr>
+
+
+            <tr>
+
+                <!-- Alumni Information -->
+                <td>
+
+                    <div class="block">
+
+                        {{ $alumni->profile->title ?? '' }}
+                        {{ $alumni->profile->firstname ?? '' }}
+                        {{ $alumni->profile->lastname ?? '' }}
+
+                        <br>
+
+                        <strong>Email:</strong>
+                        {{ $alumni->email }}
+
+                        <br>
+
+                        <strong>Contact No:</strong>
+                        {{ $alumni->profile->contact_number ?? 'N/A' }}
+
+                    </div>
+
+                </td>
+
+
+                <!-- Conference and Delegate Information -->
+                <td>
+
+                    <table>
 
                         <tr>
-    <td colspan="2" style="width:55%;">
-        <strong>PGI CHANDIGARH ALUMNI ASSOCIATION (PCAAS)</strong>
-        <br>
-        Madhya Marg, Sector 12,
-        <br>
-        Chandigarh, 160012
-        <br><br>
-        <strong>PAN:</strong> AAHAP4593R
-    </td>
 
-    <td style="width:25%;">
-        <strong>Receipt Number</strong>
-        <br>
-        PCAAS{{ $payment->id }}
-
-        <br><br>
-
-        <strong>Mode of Payment</strong>
-        <br>
-        {{ $payment->payment_mode ?? 'Online' }}
-
-        <br><br>
-
-        <strong>Reference No.</strong>
-        <br>
-        {{ $payment->ccavenue_tracking_id
-            ?? $payment->razorpay_payment_id
-            ?? $payment->utr_number
-            ?? 'N/A' }}
-    </td>
-
-    <td style="width:20%;">
-        <strong>Date of Transaction</strong>
-        <br>
-        {{ $payment->created_at->setTimezone('Asia/Kolkata')->format('d M Y') }}
-
-        <br><br>
-
-    </td>
-</tr>
-
-                        <tr>
-                            <td colspan="2">
-                                <strong>
-                                    {{ $alumni->profile->title ?? '' }}
-                                    {{ $alumni->profile->firstname ?? '' }}
-                                    {{ $alumni->profile->lastname ?? '' }}
-                                </strong>
-
+                            <td>
+                                <strong>Conference Name</strong>
                                 <br>
-
-                                <strong>Email:</strong>
-                                {{ $alumni->email }}
-
+                                2nd PGI Global Alumni Medical Conclave
                                 <br>
-
-                                <strong>Contact No:</strong>
-                                {{ $alumni->profile->contact_number ?? 'N/A' }}
+                                Reunion & Scientific Assembly
                             </td>
+
+                            <td>
+                                <strong>Delegate ID</strong>
+                                <br>
+                                {{ $membershipId }}
+
+                                <br><br>
+                                <strong>User Category</strong>
+                                <br>
+
+                                @if($payment->alumniRegistration?->registrationType?->name == 'Memberships')
+                                    Memberships + Global PGI Alumni Summit
+                                @else
+                                    {{ $payment->alumniRegistration?->registrationType?->name ?? 'N/A' }}
+                                @endif
+                            </td>
+
+                        </tr>
+
+                        <tr>
 
                             <td>
                                 <strong>Order #</strong>
@@ -356,105 +477,154 @@
                                 {{ $payment->id }}
                             </td>
 
-                            <td>
-                                <strong>Delegate ID</strong>
-                                <br>
-                                {{ $membershipId }}
-                            </td>
+                            <td></td>
+
                         </tr>
 
                     </table>
 
-                    <!-- Payment Details -->
-                    <table class="receipt-items">
+                </td>
 
-                        <thead>
+            </tr>
+
+        </table>
+
+
+        <!-- PAYMENT ITEMS -->
+        <table class="items">
+
+            <thead>
+                <tr>
+
+                    <th style="width:8%;">S.No.</th>
+
+                    <th style="width:38%;">Particulars</th>
+
+                    <th style="width:14%;">HSN/SAC</th>
+
+                    <th style="width:10%;">Quantity</th>
+
+                    <th style="width:15%;">Rate</th>
+
+                    <th style="width:15%;">Amount</th>
+
+                </tr>
+            </thead>
+
+            <tbody>
+
+                <tr>
+
+                    <td>1.</td>
+
+                    <td>
+                        <strong>
+                            @if ($payment->type == 'donation')
+                                Donation Contribution
+                            @elseif($payment->type == 'accompanying')
+                                Accompanying Person Charge
+                            @else
+                                Membership Fees
+                            @endif
+                        </strong>
+                    </td>
+
+                    <td>998596</td>
+
+                    <td class="num">1</td>
+
+                    <td class="num">
+                        INR {{ number_format($payment->amount, 2) }}
+                    </td>
+
+                    <td class="num">
+                        INR {{ number_format($payment->amount, 2) }}
+                    </td>
+
+                </tr>
+
+                <tr class="total">
+
+                    <td colspan="5" class="num">
+                        Total:
+                    </td>
+
+                    <td class="num">
+                        INR {{ number_format($payment->amount, 2) }}
+                    </td>
+
+                </tr>
+
+            </tbody>
+
+        </table>
+
+
+        <!-- AMOUNT IN WORDS AND SIGNATURE -->
+        <table class="amount-signature-table">
+
+            <tr>
+
+                <td>
+
+                    <div class="amount-words">
+
+                        <strong>
+                            Amount Chargeable (in words)
+                        </strong>
+
+                        {{ $amountWords
+    ? $amountWords . ' only'
+    : number_format($payment->amount, 2) . ' INR only'
+                        }}
+
+                    </div>
+
+                </td>
+
+                <td>
+
+                    <div class="signature-box">
+
+                        <table class="signature-inner">
+
                             <tr>
-                                <th style="width:8%;">S.No.</th>
-                                <th style="width:38%;">Particulars</th>
-                                <th style="width:14%;">HSN/SAC</th>
-                                <th style="width:10%;">Quantity</th>
-                                <th style="width:15%;">Rate</th>
-                                <th style="width:15%;">Amount</th>
-                            </tr>
-                        </thead>
-
-                        <tbody>
-
-                            <tr>
-                                <td>1.</td>
-
                                 <td>
-                                    <strong>
-                                        @if ($payment->type == 'donation')
-                                            Donation Contribution
-                                        @elseif ($payment->type == 'accompanying')
-                                            Accompanying Person Charge
-                                        @else
-                                            Membership Fees
-                                        @endif
-                                    </strong>
-                                </td>
 
-                                <td>998596</td>
+                                    <img src="{{ url('images/sign.png') }}" alt="Authorised Signature">
 
-                                <td>1</td>
+                                    <div class="signature-label">
+                                        Authorised Signatory
+                                    </div>
 
-                                <td class="text-right">
-                                    INR {{ number_format($payment->amount, 2) }}
-                                </td>
-
-                                <td class="text-right">
-                                    INR {{ number_format($payment->amount, 2) }}
                                 </td>
                             </tr>
 
-                            <tr class="total-row">
-                                <td colspan="5" class="text-right">
-                                    Total:
-                                </td>
+                        </table>
 
-                                <td class="text-right">
-                                    INR {{ number_format($payment->amount, 2) }}
-                                </td>
-                            </tr>
+                    </div>
 
-                        </tbody>
+                </td>
 
-                    </table>
+            </tr>
 
-                  <table class="amount-signature-table">
-    <tr>
-        <td>
-            <div class="amount-words">
-                <strong>Amount Chargeable (in words)</strong>
+        </table>
 
-                {{ $amountWords
-                    ? $amountWords
-                    : number_format($payment->amount, 2)
-                }} INR only
-            </div>
-        </td>
 
-        <td>
-            <div class="signature-box">
-                <img src="{{ url('images/sign.png') }}"
-                    alt="Authorised Signature">
+        <!-- FOOTER NOTE -->
+        <div class="note">
 
-                <div class="signature-label">
-                    Authorised Signatory
-                </div>
-            </div>
-        </td>
-    </tr>
-</table>
-                </div>
+            This is a provisional receipt for the 2nd PGI Global Alumni
+            Medical Conclave, Reunion & Scientific Assembly.
 
-            </div>
+            <br>
+
+            <strong>12 CME Credit Hours Accredited by PMC.</strong>
 
         </div>
+
     </div>
 
-</div>
+</body>
 
-@endsection
+</html>

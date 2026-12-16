@@ -5,7 +5,17 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/intl-tel-input@18.5.3/build/css/intlTelInput.css">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap');
-
+/* File input */
+.pgi-reg input[type="file"].fc {
+    height: auto; padding: 8px 12px; line-height: 1.4; font-size: 15px;
+}
+.pgi-reg input[type="file"].fc::file-selector-button {
+    height: 34px; padding: 0 14px; margin-right: 12px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: var(--paper); color: var(--ink);
+    font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer;
+}
+.pgi-reg input[type="file"].fc:focus-within { border-color: var(--teal); box-shadow: 0 0 0 4px rgba(15,107,107,.12); }
         .pgi-reg, .pgi-modal {
             --ink: #14263a; --teal: #1b1973; --teal-soft: #e4f1f0; --gold: #c8963e; --gold-soft: #fbf3e2;
             --paper: #f4f6f8; --line: #dde3ea; --muted: #64748b; --danger: #b3261e;
@@ -333,9 +343,18 @@
                                     <span id="chargeDisplay" class="charge-amt">INR 0</span>
                                 </div>
 
+
                                 <input type="hidden" name="amount_paid" id="amount_paid" value="{{ old('amount_paid') }}">
                             </div>
-
+<div class="fg">
+    <label class="fl" for="documentary_proof">Upload documentary proof for your association as alumnus with PGI <span class="opt">(optional)</span></label>
+    <input class="fc" type="file" id="documentary_proof" name="documentary_proof"
+        accept=".jpg,.jpeg,.png,.pdf">
+    <span class="hint">Degree certificate, ID card, or alumni letter (JPG, PNG or PDF — max 2 MB).</span>
+    @error('documentary_proof')
+        <span class="hint" style="color: var(--danger);">{{ $message }}</span>
+    @enderror
+</div>
                             <div class="mb-0">
                                 <label class="fl" for="donation_amount">Support the PGI Alumni Society <span class="opt">(optional)</span></label>
                                 <div class="rbt-modern-select bg-transparent height-45">
