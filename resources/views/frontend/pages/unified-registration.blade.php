@@ -306,7 +306,7 @@
                     <div class="info-box"
                         style="background: #eef2ff; border-color: #c7d2fe; border-left-color: var(--teal);">
                         <h5>New to the Portal?</h5>
-                        <p>Fill in your basic details. A unique <strong>PCAAS Membership ID</strong> will be generated for
+                        <p>Fill in your basic details. A unique <strong> Membership ID</strong> will be generated for
                             you. You will be charged a membership fee + ₹{{ number_format($summitFee) }} Alumni Meet fee.</p>
                     </div>
 
