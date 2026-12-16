@@ -46,38 +46,45 @@
         <i class="ri-graduation-cap-line"></i>
         <span>Alumni Registrations</span>
     </a>
-    <ul class="sidebar-submenu">
+   <ul class="sidebar-submenu">
 
-        {{-- ✅ PG Students --}}
-        <li>
-            <a href="{{ route('alumni-registrations.index', ['member_type' => 'pg']) }}"
-               class="{{ request('member_type') === 'pg' ? 'active-menu' : '' }}">
-                <i class="ri-circle-fill circle-icon w-auto"></i>
-                PG Students
-               
-            </a>
-        </li>
+    {{-- ✅ All Members --}}
+    <li>
+        <a href="{{ route('alumni-registrations.index') }}"
+           class="{{ !request('member_type') ? 'active-menu' : '' }}">
+            <i class="ri-circle-fill circle-icon w-auto"></i>
+            All Members
+        </a>
+    </li>
 
-        {{-- ✅ Senior Citizens --}}
-        <li>
-            <a href="{{ route('alumni-registrations.index', ['member_type' => 'senior']) }}"
-               class="{{ request('member_type') === 'senior' ? 'active-menu' : '' }}">
-                <i class="ri-circle-fill circle-icon w-auto"></i>
-                Senior Citizens
-                
-            </a>
-        </li>
+    {{-- ✅ PG Students --}}
+    <li>
+        <a href="{{ route('alumni-registrations.index', ['member_type' => 'pg']) }}"
+           class="{{ request('member_type') === 'pg' ? 'active-menu' : '' }}">
+            <i class="ri-circle-fill circle-icon w-auto"></i>
+            PG Students
+        </a>
+    </li>
 
-        {{-- ✅ All (No Filter) --}}
-        <li>
-            <a href="{{ route('alumni-registrations.index') }}"
-               class="{{ !request('member_type') ? 'active-menu' : '' }}">
-                <i class="ri-circle-fill circle-icon w-auto"></i>
-                All Members
-            </a>
-        </li>
+    {{-- ✅ Senior Citizens --}}
+    <li>
+        <a href="{{ route('alumni-registrations.index', ['member_type' => 'senior']) }}"
+           class="{{ request('member_type') === 'senior' ? 'active-menu' : '' }}">
+            <i class="ri-circle-fill circle-icon w-auto"></i>
+            Senior Citizens
+        </a>
+    </li>
 
-    </ul>
+    {{-- ✅ NEW: Unified Users (Summit Paid) --}}
+    <li>
+        <a href="{{ route('alumni-registrations.index', ['member_type' => 'unified']) }}"
+           class="{{ request('member_type') === 'unified' ? 'active-menu' : '' }}">
+            <i class="ri-circle-fill circle-icon w-auto"></i>
+            Unified (Summit Paid)
+        </a>
+    </li>
+
+</ul>
 </li>
             <li class="dropdown">
                 <a href="javascript:void(0)">

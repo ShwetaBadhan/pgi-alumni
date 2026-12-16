@@ -23,12 +23,21 @@ class AlumniRegistrationController extends Controller
     {
         $query = AlumniRegistration::with(['registrationType', 'profile', 'payments']);
 
-        // ✅ NEW: Member Type Filter (PG Student vs Senior Citizen)
+       
+        // ✅ Member Type Filter (PG / Senior / Unified)
         if ($request->filled('member_type')) {
             if ($request->member_type === 'senior') {
                 $query->where('is_senior_citizen', true);
             } elseif ($request->member_type === 'pg') {
                 $query->where('is_senior_citizen', false);
+            } elseif ($request->member_type === 'unified') {
+                // ✅ Unified = PCAOS prefix wale YA jinhone summit/membership_summit pay kiya
+                $query->where(function ($q) {
+                    $q->where('membership_id', 'LIKE', 'PCAOS%')
+                      ->orWhereHas('payments', function ($p) {
+                          $p->whereIn('type', ['summit', 'membership_summit']);
+                      });
+                });
             }
         }
 
@@ -41,7 +50,8 @@ class AlumniRegistrationController extends Controller
                         $p->where('firstname', 'like', "%{$search}%")
                             ->orWhere('lastname', 'like', "%{$search}%")
                             ->orWhere('contact_number', 'like', "%{$search}%");
-                    });
+                    })
+                    ->orWhere('membership_id', 'like', "%{$search}%");
             });
         }
 
@@ -474,56 +484,52 @@ class AlumniRegistrationController extends Controller
     // 3. PAYMENT & ACCOMPANYING PERSONS METHODS
     // ==========================================
 
-    public function paymentPage()
-    {
-        $user = Auth::guard('alumni')->user();
-        $user->load(['accompanyingPersons', 'payments', 'registrationType']);
+public function paymentPage()
+{
+    $user = Auth::guard('alumni')->user();
+    $user->load(['accompanyingPersons', 'payments', 'registrationType']);
 
-        $regType = RegistrationType::find($user->registration_type_id);
-        $registrationCharge = $regType ? $regType->amount : 0;
+    $regType = RegistrationType::find($user->registration_type_id);
+    $baseRegistrationCharge = $regType ? $regType->amount : 0;
 
-        // Calculate actual accompanying persons total charge from database
-        $actualAccompanyingCharge = $user->accompanyingPersons()->sum('charge');
+    // ✅ NEW LOGIC: Agar existing member hai (search karke aaya hai), toh membership fee 0 kar do
+    $isExistingMember = session('is_existing_member', false);
+    $registrationCharge = $isExistingMember ? 0 : $baseRegistrationCharge;
 
-        // Total amount user has paid so far
-        $totalPaidEver = $user->payments()->sum('amount');
+    $actualAccompanyingCharge = $user->accompanyingPersons()->sum('charge');
+    $totalPaidEver = $user->payments()->sum('amount');
 
-        $pendingDonation = session('pending_donation', 0);
-        $pendingAccCharge = session('pending_accompanying_charge', 0);
+    $pendingDonation = session('pending_donation', 0);
+    $pendingAccCharge = session('pending_accompanying_charge', 0);
 
-        // ✅ SMART FIX: If user has already paid for Registration + Accompanying, 
-        // any old accompanying charge in the session is stale and should be reset to 0.
-        if ($totalPaidEver >= ($registrationCharge + $actualAccompanyingCharge)) {
-            $pendingAccCharge = 0;
-            session()->forget('pending_accompanying_charge');
-        }
-
-        // Total Required Amount
-        $totalAmount = $registrationCharge + $actualAccompanyingCharge + $pendingDonation;
-
-        // Balance Due Calculation
-        if ($totalPaidEver == 0) {
-            // First payment - Registration fee + pending amounts
-            $balanceDue = $registrationCharge + $pendingAccCharge + $pendingDonation;
-        } else {
-            // Subsequent payments - Only pending amounts
-            $balanceDue = $pendingAccCharge + $pendingDonation;
-        }
-
-        // Fix: Keep variable name consistent for Blade file
-        $accompanyingCharge = $actualAccompanyingCharge;
-
-        return view('frontend.pages.payment', compact(
-            'user',
-            'registrationCharge',
-            'accompanyingCharge',
-            'pendingAccCharge',
-            'pendingDonation',
-            'balanceDue',
-            'totalAmount',
-            'totalPaidEver'
-        ));
+    if ($totalPaidEver >= ($baseRegistrationCharge + $actualAccompanyingCharge)) {
+        $pendingAccCharge = 0;
+        session()->forget('pending_accompanying_charge');
     }
+
+    $totalAmount = $registrationCharge + $actualAccompanyingCharge + $pendingDonation;
+
+    if ($totalPaidEver == 0) {
+        $balanceDue = $registrationCharge + $pendingAccCharge + $pendingDonation;
+    } else {
+        $balanceDue = $pendingAccCharge + $pendingDonation;
+    }
+
+    // ✅ FIX: Blade file expects $accompanyingCharge, so we map it here
+    $accompanyingCharge = $actualAccompanyingCharge;
+
+    return view('frontend.pages.payment', compact(
+        'user', 
+        'registrationCharge', 
+        'accompanyingCharge', // ✅ Yeh variable blade file ke liye zaroori hai
+        'pendingAccCharge',
+        'pendingDonation', 
+        'balanceDue', 
+        'totalAmount', 
+        'totalPaidEver', 
+        'isExistingMember'
+    ));
+}
 
     public function submitUtr(Request $request)
     {

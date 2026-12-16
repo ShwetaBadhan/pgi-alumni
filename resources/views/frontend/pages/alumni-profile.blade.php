@@ -706,9 +706,25 @@
         $p = $user->profile;
         $fullName = trim(($p->title ?? '') . ' ' . ($p->firstname ?? '') . ' ' . ($p->lastname ?? ''));
 
+        // ✅ PCAOS = unified flow user (paid summit separately) → free conclave stuff hide
+        // ✅ PCAOS prefix wale users + jo users ne summit/membership_summit pay kiya hai
+        $hasPaidSummit = $user->payments()
+            ->whereIn('type', ['summit', 'membership_summit'])
+            ->exists();
+
+        $isUnifiedMember = str_starts_with($user->membership_id ?? '', 'PCAOS') || $hasPaidSummit;
+
         // Safe initialization — default false if controller doesn't pass
         $hasOldPayment = $hasOldPayment ?? false;
         $oldPayments = $oldPayments ?? collect();
+
+        // ✅ Payment page ka sahi link (unified vs normal)
+        $paymentRoute = $isUnifiedMember ? 'unified.payment' : 'alumni.payment';
+        $accompRoute = $isUnifiedMember ? 'unified.payment.add-accompanying' : 'alumni.payment.add-accompanying';
+
+        // ✅ Payment button visibility — pay kar diya toh hide
+        $showPaymentButton = $user->payments->isEmpty() && !$hasOldPayment;
+        $hasAnyPayment = $user->payments->isNotEmpty() || $hasOldPayment;
 
         $details = [
             ['Degree completed from PGIMER', $p->degree_completed ?? 'NA', true],
@@ -756,7 +772,8 @@
 
                         <h5>{{ strtoupper($fullName) }}</h5>
                         @if ($user->status === 'approved')
-                            <span class="pgi-chip">{{ $user->membership_id ?? 'PCAAS' . $user->id }}</span>
+                            <span
+                                class="pgi-chip">{{ $user->membership_id ?? 'PCAOS' . str_pad($user->id, 4, '0', STR_PAD_LEFT) }}</span>
                         @else
                             <span class="pgi-chip" style="background: #fdecc8; color: #8a5a00;">
                                 <i class="feather-clock" style="font-size: 12px; vertical-align: middle;"></i> Pending Approval
@@ -787,23 +804,19 @@
                 <!-- Right Content -->
                 <div class="col-lg-8">
 
-                    <!-- Conclave Benefit -->
-                    <div class="pgi-banner" role="status">
-                        <div class="badge-ico"><i class="feather-gift"></i></div>
-                        <div>
-                            <h6>Your membership includes free conclave entry</h6>
-                            <p>You can attend the <strong>Global PGI Alumni Conclave at no cost</strong>. Your membership is
-                                worth Rs. 12,000.</p>
+                    <!-- Conclave Benefit (only for non-unified / free-conclave members) -->
+                    @if (!$isUnifiedMember)
+                        <div class="pgi-banner" role="status">
+                            <div class="badge-ico"><i class="feather-gift"></i></div>
+                            <div>
+                                <h6>Your membership includes free conclave entry</h6>
+                                <p>You can attend the <strong>Global PGI Alumni Conclave at no cost</strong>. Your membership is
+                                    worth Rs. 12,000.</p>
+                            </div>
                         </div>
-                    </div>
+                    @endif
 
-                    {{-- PAYMENT STATUS BANNERS — Clean logic --}}
-                    @php
-                        $showPaymentButton = $user->payments->isEmpty() && !$hasOldPayment;
-                        $hasAnyPayment = $user->payments->isNotEmpty() || $hasOldPayment;
-                    @endphp
-
-                    {{-- 1. Payment pending banner (students + unpaid seniors) --}}
+                    {{-- 1. Payment pending banner (hide ho jayega agar pay kar diya) --}}
                     @if ($showPaymentButton)
                         <div class="pgi-banner"
                             style="background: linear-gradient(to right, var(--gold-soft), #ffffff); border: 1px solid rgba(200, 150, 62, 0.3); border-left: 5px solid var(--gold); box-shadow: 0 4px 15px rgba(200, 150, 62, 0.1);">
@@ -814,7 +827,10 @@
                             <div class="w-100">
                                 <h6 style="color: var(--ink); font-size: 19px;">Activate Your Alumni Membership</h6>
                                 <p style="color: #5b4a22; margin-bottom: 16px; line-height: 1.6; font-size: 15px;">
-                                    @if ($user->is_senior_citizen)
+                                    @if ($isUnifiedMember)
+                                        Your profile has been successfully created. To complete your registration and unlock
+                                        all alumni benefits, please complete your payment.
+                                    @elseif ($user->is_senior_citizen)
                                         Your account has been reactivated with your Member ID. To unlock your conclave access
                                         and alumni benefits, please complete the membership payment.
                                     @else
@@ -822,7 +838,7 @@
                                         conclave access, and exclusive alumni benefits, please complete your registration payment.
                                     @endif
                                 </p>
-                                <a href="{{ route('alumni.payment') }}" class="btn-gold"
+                                <a href="{{ route($paymentRoute) }}" class="btn-gold"
                                     style="display: inline-flex; align-items: center; gap: 8px; box-shadow: 0 4px 12px rgba(200, 150, 62, 0.25); transition: all 0.2s ease;"
                                     onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 6px 16px rgba(200, 150, 62, 0.35)'"
                                     onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='0 4px 12px rgba(200, 150, 62, 0.25)'">
@@ -847,8 +863,8 @@
                         </div>
                     @endif
 
-                    {{-- 3. EXPLICIT CONTRIBUTION BANNER — for ALL registered senior citizens --}}
-                    @if ($user->is_senior_citizen)
+                    {{-- 3. EXPLICIT CONTRIBUTION BANNER — senior citizens only, NOT unified members --}}
+                    @if ($user->is_senior_citizen && !$isUnifiedMember)
                         <div class="pgi-banner"
                             style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border: none; color: #fff;">
                             <div class="badge-ico" style="background: rgba(255,255,255,0.2); backdrop-filter: blur(10px);">
@@ -949,9 +965,9 @@
                         <div class="pgi-card-head">
                             <h6>Payment Status & History</h6>
 
-                            @if ($user->payments->where('status', 'pending')->isNotEmpty())
-                                <a href="{{ route('alumni.payment') }}" class="btn-gold">
-                                    <i class="feather-credit-card"></i> Complete pending payments
+                            @if ($user->payments->isEmpty())
+                                <a href="{{ route($paymentRoute) }}" class="btn-gold">
+                                    <i class="feather-credit-card"></i> Proceed to Payment
                                 </a>
                             @endif
                         </div>
@@ -965,7 +981,7 @@
                                     <h5 class="fw-bold mb-2">No Payments Found</h5>
                                     <p class="text-muted mb-4">You haven't made any payments yet. Complete your registration
                                         payment to activate your membership.</p>
-                                    <a href="{{ route('alumni.payment') }}" class="btn-pgi">
+                                    <a href="{{ route($paymentRoute) }}" class="btn-pgi">
                                         <i class="feather-arrow-right-circle"></i> Go to Payment Page
                                     </a>
                                 </div>
@@ -1020,13 +1036,19 @@
                                             <tbody>
                                                 @foreach ($user->payments->sortByDesc('created_at') as $payment)
                                                     <tr>
-                                                        <td class="fw-semibold">{{ $user->membership_id ?? 'PCAAS' . $user->id }}</td>
+                                                        <td class="fw-semibold">
+                                                            {{ $user->membership_id ?? 'PCAOS' . str_pad($user->id, 4, '0', STR_PAD_LEFT) }}
+                                                        </td>
                                                         <td>{{ \Carbon\Carbon::parse($payment->created_at)->format('d M Y') }}</td>
                                                         <td>
                                                             @if ($payment->type == 'donation')
                                                                 <span class="pgi-pill pill-donation">Donation</span>
                                                             @elseif ($payment->type == 'accompanying')
                                                                 <span class="pgi-pill pill-accomp">Accompanying person</span>
+                                                            @elseif ($payment->type == 'membership_summit')
+                                                                <span class="pgi-pill pill-member">Membership + Summit</span>
+                                                            @elseif ($payment->type == 'summit')
+                                                                <span class="pgi-pill pill-info">Alumni Summit</span>
                                                             @else
                                                                 <span class="pgi-pill pill-member">Membership fee</span>
                                                             @endif
@@ -1060,46 +1082,44 @@
                         </div>
                     </div>
 
-                    {{-- Donation Section — Show for senior citizens even if they have old payment --}}
-                    @if (!$hasOldPayment || $user->is_senior_citizen)
-                        <div class="pgi-card" id="donation-section">
-                            <div class="pgi-card-head">
-                                <h6>Support the PGI Alumni Society</h6>
-                            </div>
-                            <div class="pgi-card-body">
-                                @if ($user->is_senior_citizen && $hasOldPayment)
-                                    <div class="alert"
-                                        style="background: #f0f4ff; border-left: 4px solid #667eea; padding: 12px 16px; margin-bottom: 16px; border-radius: 8px;">
-                                        <i class="feather-info" style="color: #667eea; margin-right: 8px;"></i>
-                                        <strong style="color: #667eea;">Optional Contribution</strong>
-                                        <p style="margin: 4px 0 0; color: #555; font-size: 14px;">Your membership is already active.
-                                            Any contribution you make will support PGI Alumni Society initiatives and the Poor
-                                            Patients Fund.</p>
-                                    </div>
-                                @else
-                                    <p class="text-muted mb-3">Choose an amount to contribute to the well-being of the alumni
-                                        community.</p>
-                                @endif
-
-                                <form action="{{ route('alumni.donate') }}" method="POST">
-                                    @csrf
-                                    <div class="donate-grid">
-                                        @foreach ([1000, 2000, 3000, 4000, 5000] as $amt)
-                                            <label class="donate-tile">
-                                                <input type="radio" name="donation_amount" value="{{ $amt }}" id="donate{{ $amt }}"
-                                                    {{ $loop->first ? 'required' : '' }}>
-                                                <span><small>INR</small>{{ number_format($amt) }}</span>
-                                            </label>
-                                        @endforeach
-                                    </div>
-                                    <button type="submit" class="btn-pgi">
-                                        <i class="feather-heart"></i>
-                                        {{ $user->is_senior_citizen && $hasOldPayment ? 'Contribute Now' : 'Donate' }}
-                                    </button>
-                                </form>
-                            </div>
+                    {{-- ✅ Donation Section — ALL users (including unified PCAOS) can donate --}}
+                    <div class="pgi-card" id="donation-section">
+                        <div class="pgi-card-head">
+                            <h6>Support the PGI Alumni Society</h6>
                         </div>
-                    @endif
+                        <div class="pgi-card-body">
+                            @if ($user->is_senior_citizen && $hasOldPayment)
+                                <div class="alert"
+                                    style="background: #f0f4ff; border-left: 4px solid #667eea; padding: 12px 16px; margin-bottom: 16px; border-radius: 8px;">
+                                    <i class="feather-info" style="color: #667eea; margin-right: 8px;"></i>
+                                    <strong style="color: #667eea;">Optional Contribution</strong>
+                                    <p style="margin: 4px 0 0; color: #555; font-size: 14px;">Your membership is already active.
+                                        Any contribution you make will support PGI Alumni Society initiatives and the Poor
+                                        Patients Fund.</p>
+                                </div>
+                            @else
+                                <p class="text-muted mb-3">Choose an amount to contribute to the well-being of the alumni
+                                    community and the Poor Patients Fund.</p>
+                            @endif
+
+                            <form action="{{ route('alumni.donate') }}" method="POST">
+                                @csrf
+                                <div class="donate-grid">
+                                    @foreach ([1000, 2000, 3000, 4000, 5000] as $amt)
+                                        <label class="donate-tile">
+                                            <input type="radio" name="donation_amount" value="{{ $amt }}" id="donate{{ $amt }}"
+                                                {{ $loop->first ? 'required' : '' }}>
+                                            <span><small>INR</small>{{ number_format($amt) }}</span>
+                                        </label>
+                                    @endforeach
+                                </div>
+                                <button type="submit" class="btn-pgi">
+                                    <i class="feather-heart"></i>
+                                    {{ $user->is_senior_citizen && $hasOldPayment ? 'Contribute Now' : 'Donate' }}
+                                </button>
+                            </form>
+                        </div>
+                    </div>
 
                 </div>
             </div>
@@ -1109,7 +1129,7 @@
     <!-- Add Accompanying Person Modal -->
     <div class="modal fade pgi-modal" id="addAccompanyingModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-scrollable">
-            <form action="{{ route('alumni.payment.add-accompanying') }}" method="POST" class="w-100">
+            <form action="{{ route($accompRoute) }}" method="POST" class="w-100">
                 @csrf
                 <div class="modal-content">
                     <div class="modal-header">

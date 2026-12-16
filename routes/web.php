@@ -12,6 +12,7 @@ use App\Http\Controllers\AlumniAuthController;
 use App\Http\Controllers\AccompanyingRateController;
 use App\Http\Controllers\RegistrationTypeController;
 use App\Http\Controllers\AlumniRegistrationController;
+use App\Http\Controllers\UnifiedRegistrationController;
 use App\Http\Controllers\Abstract\{
     AbstractCategoryController,
     AbstractThemeController,
@@ -306,3 +307,19 @@ Route::get('alumni-payments/{payment}/receipt/download', [AlumniRegistrationCont
     Route::post('/alumni-registrations/{alumniRegistration}/send-welcome-email', 
     [AlumniRegistrationController::class, 'sendWelcomeEmail']
 )->name('alumni-registrations.send-welcome-email');
+
+
+// ==========================================
+// UNIFIED REGISTRATION
+// ==========================================
+Route::get('/unified-register', [UnifiedRegistrationController::class, 'showForm'])->name('unified.register');
+Route::post('/unified-register/search', [UnifiedRegistrationController::class, 'searchExisting'])->name('unified.register.search');
+Route::post('/unified-register/store', [UnifiedRegistrationController::class, 'storeNew'])->name('unified.register.store');
+Route::get('/unified-payment', [UnifiedRegistrationController::class, 'unifiedPayment'])->name('unified.payment');
+Route::post('/unified-payment/update-options', [UnifiedRegistrationController::class, 'updatePaymentOptions'])->name('unified.payment.update-options');
+
+// ✅ Accompanying Person routes (Unified flow ke liye)
+Route::post('/unified-payment/add-accompanying', [UnifiedRegistrationController::class, 'addAccompanying'])->name('unified.payment.add-accompanying');
+Route::delete('/unified-payment/delete-accompanying/{id}', [UnifiedRegistrationController::class, 'deleteAccompanying'])->name('unified.payment.delete-accompanying');
+Route::get('/unified-profile', [UnifiedRegistrationController::class, 'unifiedProfile'])->name('unified.profile');
+Route::post('/unified-payment/submit-utr', [UnifiedRegistrationController::class, 'submitUtr'])->name('unified.payment.submit-utr');
