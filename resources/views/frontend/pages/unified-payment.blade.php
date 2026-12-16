@@ -341,73 +341,156 @@
     </div>
 </div>
 @endif
-<!-- ✅ ADD ACCOMPANYING PERSON MODAL -->
-<div class="modal fade pgi-modal" id="addAccompanyingModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-lg modal-dialog-scrollable">
-        <form action="{{ route('unified.payment.add-accompanying') }}" method="POST" class="w-100">
-            @csrf
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Add Accompanying Person</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <div class="modal-body">
-                    <div class="q-block">
-                        <span class="q-title">Does the accompanying person belong to PGI?</span>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="belongs_to_pgi" id="belongsYes" value="1" required>
-                            <label class="form-check-label" for="belongsYes">Yes (Discounted)</label>
-                        </div>
-                        <div class="form-check form-check-inline">
-                            <input class="form-check-input" type="radio" name="belongs_to_pgi" id="belongsNo" value="0" required>
-                            <label class="form-check-label" for="belongsNo">No</label>
-                        </div>
+ <!-- Add Accompanying Person Modal -->
+    <div class="modal fade pgi-modal" id="addAccompanyingModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-scrollable">
+            <form action="{{ route('unified.payment.add-accompanying') }}" method="POST" class="w-100">
+                @csrf
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h5 class="modal-title">Add accompanying person</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
+                    <div class="modal-body">
 
-                    <div class="q-block mb-0">
-                        <span class="q-title">Person Details</span>
-                        <div class="row g-3">
-                            <div class="col-md-3">
-                                <label class="form-label">Title *</label>
-                                <div class="rbt-modern-select">
-                                    <select name="title" required>
-                                        <option value="Dr.">Dr.</option>
-                                        <option value="Prof.">Prof.</option>
-                                        <option value="Mr.">Mr.</option>
-                                        <option value="Mrs.">Mrs.</option>
-                                        <option value="Ms.">Ms.</option>
-                                    </select>
+                        <!-- Step 1 -->
+                        <div class="q-block">
+                            <span class="q-title">Does the accompanying person belong to PGI?</span>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="belongs_to_pgi" id="belongsYes" value="1" onchange="togglePGIFields()">
+                                <label class="form-check-label" for="belongsYes">Yes</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="belongs_to_pgi" id="belongsNo" value="0" onchange="togglePGIFields()">
+                                <label class="form-check-label" for="belongsNo">No</label>
+                            </div>
+                        </div>
+
+                        <!-- Step 2 -->
+                        <div id="hasMembershipSection" class="q-block" style="display: none;">
+                            <span class="q-title">Does the accompanying person have a membership?</span>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="has_membership" id="hasMembershipYes" value="1" onchange="toggleMembershipFields()">
+                                <label class="form-check-label" for="hasMembershipYes">Yes</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="has_membership" id="hasMembershipNo" value="0" onchange="toggleMembershipFields()">
+                                <label class="form-check-label" for="hasMembershipNo">No</label>
+                            </div>
+                        </div>
+
+                        <!-- Step 3 -->
+                        <div id="requiresMembershipSection" class="q-block" style="display: none;">
+                            <span class="q-title">Does the accompanying person require a membership?</span>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="requires_membership" id="requiresYes" value="1" onchange="toggleRequiresFields()">
+                                <label class="form-check-label" for="requiresYes">Yes</label>
+                            </div>
+                            <div class="form-check form-check-inline">
+                                <input class="form-check-input" type="radio" name="requires_membership" id="requiresNo" value="0" onchange="toggleRequiresFields()">
+                                <label class="form-check-label" for="requiresNo">No</label>
+                            </div>
+                        </div>
+
+                        <!-- Membership lookup -->
+                        <div id="membershipLookupSection" class="q-block" style="display: none;">
+                            <span class="q-title">Enter one of the details below</span>
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small">Member ID</label>
+                                    <input type="text" name="member_id" id="memberIdInput" class="form-control" placeholder="PCAAS1300">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">or Email</label>
+                                    <input type="email" name="lookup_email" class="form-control" placeholder="email@example.com">
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small">Contact number *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">🇮🇳 +91</span>
+                                        <input type="tel" name="lookup_contact" class="form-control" placeholder="9876543210">
+                                    </div>
                                 </div>
                             </div>
-                            <div class="col-md-5">
-                                <label class="form-label">Full Name *</label>
-                                <input type="text" name="full_name" class="form-control" required>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label">Age *</label>
-                                <input type="number" name="age" class="form-control" min="1" max="150" required>
-                            </div>
-                            <div class="col-md-2">
-                                <label class="form-label">Gender *</label>
-                                <div class="rbt-modern-select">
-                                    <select name="gender" required>
-                                        <option value="Male">Male</option>
-                                        <option value="Female">Female</option>
-                                        <option value="Other">Other</option>
-                                    </select>
+                            {{-- <div class="mt-3 text-end">
+                                <button type="button" class="btn-pgi" onclick="checkMemberDetails()">
+                                    <i class="feather-search"></i> Check member
+                                </button>
+                            </div> --}}
+                            <div id="memberLookupResult" class="mt-2"></div>
+                        </div>
+
+                        <!-- Contact -->
+                        <div id="requiresContactSection" class="q-block" style="display: none;">
+                            <span class="q-title">Enter their contact details</span>
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label class="form-label">Email *</label>
+                                    <input type="email" name="email" class="form-control">
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label">Contact number *</label>
+                                    <div class="input-group">
+                                        <span class="input-group-text">🇮🇳 +91</span>
+                                        <input type="tel" name="contact_number" class="form-control">
+                                    </div>
                                 </div>
                             </div>
                         </div>
+
+                        <!-- Step 4 -->
+                        <div class="q-block mb-0">
+                            <span class="q-title">Accompanying person details</span>
+                            <div class="row g-3">
+                                <div class="col-md-3">
+                                    <label class="form-label">Designation *</label>
+                                    <div class="rbt-modern-select bg-transparent height-45">
+                                        <select class="w-100" name="title" required>
+                                            <option value="">Designation *</option>
+                                            <option value="Dr.">Dr.</option>
+                                            <option value="Prof.">Prof.</option>
+                                            <option value="Mr.">Mr.</option>
+                                            <option value="Mrs.">Mrs.</option>
+                                            <option value="Ms.">Ms.</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <label class="form-label">Full name *</label>
+                                    <input type="text" name="full_name" id="fullNameInput" class="form-control" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Age *</label>
+                                    <input type="number" name="age" class="form-control" min="1" max="150" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label class="form-label">Gender *</label>
+                                    <div class="rbt-modern-select bg-transparent height-45">
+                                        <select class="w-100" name="gender" required>
+                                            <option value="">Gender</option>
+                                            <option value="Male">Male</option>
+                                            <option value="Female">Female</option>
+                                            <option value="Other">Other</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hidden fields -->
+                        <input type="hidden" name="is_alumni" id="isAlumniHidden" value="0">
+                        <input type="hidden" name="wants_membership" id="wantsMembershipHidden" value="0">
+                        <input type="hidden" name="alumni_membership_id" id="alumniMembershipIdHidden" value="">
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn-pgi"><i class="feather-check"></i> Add person</button>
                     </div>
                 </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn-pgi" style="background:#fff; color:var(--ink); border:1px solid var(--line);" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn-pgi"><i class="feather-check"></i> Add Person</button>
-                </div>
-            </div>
-        </form>
+            </form>
+        </div>
     </div>
-</div>
+
 
 @endsection
 
