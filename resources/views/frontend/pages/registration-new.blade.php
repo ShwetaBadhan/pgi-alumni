@@ -386,7 +386,7 @@
                         <i class="feather-headphones"></i>
                         <div>
                             <p><strong>Need help with registration?</strong></p>
-                            <p>Call <a href="tel:9463654426">9463654426</a> or WhatsApp <a href="https://wa.me/6280606365">6280606365</a>.</p>
+                            <p>Call <a href="tel:9056958409">9056958409</a> or WhatsApp <a href="https://wa.me/9056958409">9056958409</a>.</p>
                         </div>
                     </div>
 

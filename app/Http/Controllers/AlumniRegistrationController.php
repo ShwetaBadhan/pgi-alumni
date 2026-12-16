@@ -953,7 +953,7 @@ public function claimMembership(Request $request)
     }
 
     if (!$senior->email) {
-        return back()->withErrors(['verify_field' => 'No email on record. Please contact support at 9463654426.'])->withInput();
+        return back()->withErrors(['verify_field' => 'No email on record. Please contact support at 9056958409.'])->withInput();
     }
 
     // Duplicate checks

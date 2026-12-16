@@ -468,8 +468,8 @@
                         <p><strong>Still not sure which option is right for you?</strong></p>
                         <p>Try <a href="{{ route('alumni.membership') }}">Find your Member ID</a> first — if your record
                             appears, you are an existing member. If not, register as a new senior member.</p>
-                        <p>Call <a href="tel:9463654426">9463654426</a> or WhatsApp <a
-                                href="https://wa.me/6280606365">6280606365</a> for help.</p>
+                        <p>Call <a href="tel:9056958409">9056958409</a> or WhatsApp <a
+                                href="https://wa.me/9056958409">9056958409</a> for help.</p>
                     </div>
                 </div>
 
