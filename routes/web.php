@@ -323,3 +323,6 @@ Route::post('/unified-payment/add-accompanying', [UnifiedRegistrationController:
 Route::delete('/unified-payment/delete-accompanying/{id}', [UnifiedRegistrationController::class, 'deleteAccompanying'])->name('unified.payment.delete-accompanying');
 Route::get('/unified-profile', [UnifiedRegistrationController::class, 'unifiedProfile'])->name('unified.profile');
 Route::post('/unified-payment/submit-utr', [UnifiedRegistrationController::class, 'submitUtr'])->name('unified.payment.submit-utr');
+
+Route::get('/set-password', [UnifiedRegistrationController::class, 'showSetPassword'])->name('unified.set-password');
+Route::post('/set-password', [UnifiedRegistrationController::class, 'storeSetPassword'])->name('unified.set-password.store');

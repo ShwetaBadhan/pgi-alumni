@@ -301,7 +301,12 @@
     </div>
 </div>
 @if (!$summitPaid)
-<!-- ✅ SUMMIT SELECTION MODAL (Button se open hoga) -->
+@php
+    // ✅ Existing paid member → Yes default checked, lekin "No" bhi dikhega
+    $forceSummit = $isExistingMember && $hasPaidMembership;
+    $showYes = $wantsSummit || $forceSummit;
+@endphp
+<!-- ✅ SUMMIT SELECTION MODAL -->
 <div class="modal fade pgi-modal" id="summitModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
         <form action="{{ route('unified.payment.update-options') }}" method="POST">
@@ -315,21 +320,33 @@
                     <p style="color: var(--muted); margin-bottom: 18px;">Do you want to attend the 2nd PGI Global Alumni Summit (18th - 20th December 2026)?</p>
 
                     <label class="summit-option" for="summitYes">
-                        <input type="radio" name="wants_summit" id="summitYes" value="1" {{ $wantsSummit ? 'checked' : '' }} required>
+                        <input type="radio" name="wants_summit" id="summitYes" value="1" {{ $showYes ? 'checked' : '' }} required>
                         <div class="opt-text">
                             <div class="opt-title">Yes, include Alumni Summit</div>
                             <div class="opt-desc">Full access to all summit sessions, meals & networking</div>
                         </div>
-                        <div class="opt-price">INR {{ number_format($summitFee) }}</div>
+                        <div class="opt-price">INR {{ number_format($chargeableMembership + $summitFee) }}</div>
                     </label>
 
                     <label class="summit-option" for="summitNo">
-                        <input type="radio" name="wants_summit" id="summitNo" value="0" {{ !$wantsSummit ? 'checked' : '' }}>
+                        <input type="radio" name="wants_summit" id="summitNo" value="0" {{ !$showYes ? 'checked' : '' }}>
                         <div class="opt-text">
                             <div class="opt-title">No, skip the Summit</div>
-                            <div class="opt-desc">Membership only — no summit access</div>
+                            <div class="opt-desc">
+                                @if ($chargeableMembership > 0)
+                                    Membership only — no summit access
+                                @else
+                                    Membership already paid — no summit access
+                                @endif
+                            </div>
                         </div>
-                        <div class="opt-price" style="color: var(--muted);">INR 0</div>
+                        <div class="opt-price">
+                            @if ($chargeableMembership > 0)
+                                INR {{ number_format($chargeableMembership) }}
+                            @else
+                                <span style="color: #17693a; font-size: 16px;">✓ Nothing to Pay</span>
+                            @endif
+                        </div>
                     </label>
                 </div>
                 <div class="modal-footer">

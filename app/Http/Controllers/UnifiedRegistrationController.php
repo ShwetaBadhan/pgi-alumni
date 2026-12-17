@@ -165,16 +165,16 @@ class UnifiedRegistrationController extends Controller
             Auth::guard('alumni')->login($registration);
             $paid = $this->hasPaidMembershipFee($senior->email);
 
-            session([
-                'is_existing_member' => true,
-                'has_paid_membership' => $paid,
-                'wants_summit' => true,
-            ]);
+               session([
+        'is_existing_member' => true,
+        'has_paid_membership' => $paid,
+        'wants_summit' => true,
+    ]);
 
-            return redirect()->route('unified.payment')
-                ->with('success', 'Welcome back, ' . $senior->first_name . '! Your old membership has been reactivated.');
+    // ✅ FIX: Payment page ki jagah set-password page par bhejo
+    return redirect()->route('unified.set-password')
+        ->with('success', 'Welcome back, ' . $senior->first_name . '! Please set your password to continue.');
         }
-
         return back()->with('error', 'No record found in our alumni database. Please register as a New Member.')->withInput();
     }
 
@@ -436,5 +436,42 @@ class UnifiedRegistrationController extends Controller
             Log::error('Unified Payment Submit Failed: ' . $e->getMessage());
             return back()->with('error', 'Payment submission failed. Please try again.');
         }
+    }
+        /**
+     * ✅ Show "Set Your Password" page (after search)
+     */
+    public function showSetPassword()
+    {
+        $user = Auth::guard('alumni')->user();
+        
+        // Agar user already logged in nahi hai toh login page par bhejo
+        if (!$user) {
+            return redirect()->route('alumni-login');
+        }
+
+        return view('frontend.pages.set-password', compact('user'));
+    }
+
+    /**
+     * ✅ Store new password
+     */
+    public function storeSetPassword(Request $request)
+    {
+        $user = Auth::guard('alumni')->user();
+        
+        if (!$user) {
+            return redirect()->route('alumni-login');
+        }
+
+        $validated = $request->validate([
+            'password' => 'required|min:8|confirmed',
+        ]);
+
+        $user->update([
+            'password' => Hash::make($validated['password']),
+        ]);
+
+        return redirect()->route('unified.payment')
+            ->with('success', 'Password set successfully! Please complete your payment.');
     }
 }
