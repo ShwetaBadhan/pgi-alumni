@@ -154,7 +154,7 @@
             <div class="closed-icon">
                 <i class="feather-lock"></i>
             </div>
-            <h1>Registrations Closed</h1>
+            <h1 class="text-white">Registrations Closed</h1>
             <p>PGI Alumni Society</p>
         </div>
 
