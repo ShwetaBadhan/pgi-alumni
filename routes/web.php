@@ -103,9 +103,9 @@ Route::get('/get-your-membership-id', function () {
     return view('frontend.pages.get-your-membership-id');
 })->name('get-your-membership-id');
 
-Route::get('/registration-new', [AlumniRegistrationController::class, 'showRegistrationForm'])->name('registration-new');
-Route::get('/register', [AlumniRegistrationController::class, 'showRegistrationForm'])->name('alumni.register.create');
-Route::post('/register', [AlumniRegistrationController::class, 'storeFrontendRegistration'])->name('alumni.register.store');
+// Route::get('/registration-new', [AlumniRegistrationController::class, 'showRegistrationForm'])->name('registration-new');
+// Route::get('/register', [AlumniRegistrationController::class, 'showRegistrationForm'])->name('alumni.register.create');
+// Route::post('/register', [AlumniRegistrationController::class, 'storeFrontendRegistration'])->name('alumni.register.store');
 // Route::get('/alumni-login', function () {
 //     return view('frontend.pages.alumni-login');
 // })->name('alumni-login');
@@ -312,17 +312,20 @@ Route::get('alumni-payments/{payment}/receipt/download', [AlumniRegistrationCont
 // ==========================================
 // UNIFIED REGISTRATION
 // ==========================================
-Route::get('/unified-register', [UnifiedRegistrationController::class, 'showForm'])->name('unified.register');
-Route::post('/unified-register/search', [UnifiedRegistrationController::class, 'searchExisting'])->name('unified.register.search');
-Route::post('/unified-register/store', [UnifiedRegistrationController::class, 'storeNew'])->name('unified.register.store');
-Route::get('/unified-payment', [UnifiedRegistrationController::class, 'unifiedPayment'])->name('unified.payment');
-Route::post('/unified-payment/update-options', [UnifiedRegistrationController::class, 'updatePaymentOptions'])->name('unified.payment.update-options');
+// Route::get('/unified-register', [UnifiedRegistrationController::class, 'showForm'])->name('unified.register');
+// Route::post('/unified-register/search', [UnifiedRegistrationController::class, 'searchExisting'])->name('unified.register.search');
+// Route::post('/unified-register/store', [UnifiedRegistrationController::class, 'storeNew'])->name('unified.register.store');
+// Route::get('/unified-payment', [UnifiedRegistrationController::class, 'unifiedPayment'])->name('unified.payment');
+// Route::post('/unified-payment/update-options', [UnifiedRegistrationController::class, 'updatePaymentOptions'])->name('unified.payment.update-options');
 
 // ✅ Accompanying Person routes (Unified flow ke liye)
-Route::post('/unified-payment/add-accompanying', [UnifiedRegistrationController::class, 'addAccompanying'])->name('unified.payment.add-accompanying');
-Route::delete('/unified-payment/delete-accompanying/{id}', [UnifiedRegistrationController::class, 'deleteAccompanying'])->name('unified.payment.delete-accompanying');
-Route::get('/unified-profile', [UnifiedRegistrationController::class, 'unifiedProfile'])->name('unified.profile');
-Route::post('/unified-payment/submit-utr', [UnifiedRegistrationController::class, 'submitUtr'])->name('unified.payment.submit-utr');
+// Route::post('/unified-payment/add-accompanying', [UnifiedRegistrationController::class, 'addAccompanying'])->name('unified.payment.add-accompanying');
+// Route::delete('/unified-payment/delete-accompanying/{id}', [UnifiedRegistrationController::class, 'deleteAccompanying'])->name('unified.payment.delete-accompanying');
+// Route::get('/unified-profile', [UnifiedRegistrationController::class, 'unifiedProfile'])->name('unified.profile');
+// Route::post('/unified-payment/submit-utr', [UnifiedRegistrationController::class, 'submitUtr'])->name('unified.payment.submit-utr');
 
-Route::get('/set-password', [UnifiedRegistrationController::class, 'showSetPassword'])->name('unified.set-password');
-Route::post('/set-password', [UnifiedRegistrationController::class, 'storeSetPassword'])->name('unified.set-password.store');
+// Route::get('/set-password', [UnifiedRegistrationController::class, 'showSetPassword'])->name('unified.set-password');
+// Route::post('/set-password', [UnifiedRegistrationController::class, 'storeSetPassword'])->name('unified.set-password.store');
+Route::get('/registrations-closed', function () {
+    return view('frontend.pages.registrations-closed');
+})->name('registrations.closed');
